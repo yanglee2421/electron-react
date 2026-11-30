@@ -338,11 +338,6 @@ export const Sidebar = (props: SidebarProps) => {
               label="动态信噪比"
               icon={<SsidChart />}
             />
-            <NavButton
-              path="/qt/db_consistency/print"
-              label="灵敏度一致性"
-              icon={<SsidChart />}
-            />
           </NavGroup>
         </React.Activity>
 

@@ -1038,6 +1038,28 @@ export class QT {
 
     return { count, rows };
   }
+  async fetchVerifyById(szIDs: string) {
+    const records = await this.db
+      .select()
+      .from(schema.verifies)
+      .where(eq(schema.verifies.szIDs, szIDs));
+
+    const record = records.at(0);
+
+    if (!record) {
+      throw new Error("Not Found");
+    }
+
+    const datas = await this.db
+      .select()
+      .from(schema.verifiesData)
+      .where(eq(schema.verifiesData.pRecID, record.recID));
+
+    return {
+      record,
+      datas,
+    };
+  }
   async fetchQuartors(input: FetchQuartorsInput) {
     const { user, date, zx, pageIndex = 0, pageSize = 20 } = input;
 

@@ -20,6 +20,7 @@ export const registerIPCHandlers = (qt: QT) => {
 
   ipcHandle("qt/detections", (_, p) => qt.fetchDetections(p));
   ipcHandle("qt/verifies", (_, p) => qt.fetchVerifies(p));
+  ipcHandle("qt/verifies/id", (_, p) => qt.fetchVerifyById(p));
   ipcHandle("qt/quartors", (_, p) => qt.fetchQuartors(p));
   ipcHandle("qt/anniversary", (_, p) => qt.anniversary(p));
   ipcHandle("qt/anniversary-detail", (_, id) => qt.anniversaryDetail(id));
@@ -53,6 +54,7 @@ export const registerIPCHandlers = (qt: QT) => {
 
     ipcRemoveHandle("qt/detections");
     ipcRemoveHandle("qt/verifies");
+    ipcRemoveHandle("qt/verifies/id");
     ipcRemoveHandle("qt/quartors");
     ipcRemoveHandle("qt/anniversary");
     ipcRemoveHandle("qt/anniversary-detail");

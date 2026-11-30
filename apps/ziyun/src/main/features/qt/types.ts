@@ -146,6 +146,10 @@ export interface IPC {
     args: [FetchQTVerifiesInput];
     return: ReturnType<QT["fetchVerifies"]>;
   };
+  "qt/verifies/id": {
+    args: [string];
+    return: ReturnType<QT["fetchVerifyById"]>;
+  };
   "qt/quartors": {
     args: [FetchQuartorsInput];
     return: ReturnType<QT["fetchQuartors"]>;

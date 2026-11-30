@@ -51,6 +51,7 @@ const createSegmentAlias = () => {
     ["missed_rate", "检测漏检率"],
     ["repetitiveness", "重复性检测"],
     ["false_positive", "误判率"],
+    ["db_consistency", "灵敏度一致性"],
   ]);
 
   return segmentAlias;

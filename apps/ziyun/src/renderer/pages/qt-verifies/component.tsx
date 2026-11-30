@@ -48,10 +48,7 @@ const columns = [
       const value = getValue();
 
       return (
-        <Link
-          component={RouterLink}
-          to={{ pathname: `/qt/verifies/${value}/501` }}
-        >
+        <Link component={RouterLink} to={{ pathname: `/qt/verifies/${value}` }}>
           #{value?.slice(-6)}
         </Link>
       );

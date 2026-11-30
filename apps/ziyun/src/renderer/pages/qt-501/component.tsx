@@ -1,12 +1,8 @@
 import { fetchQT501 } from "#renderer/api/qt";
 import { Loading } from "#renderer/components/Loading";
 import { CHR501 } from "#renderer/components/pdf/501";
-import {
-  calcFlaws,
-  calcTs,
-  divide10,
-  type ChannelData,
-} from "#shared/functions/chr501";
+import type { ChannelData } from "#shared/functions/chr501";
+import { calcFlaws, calcTs, divide10 } from "#shared/functions/chr501";
 import { Home } from "@mui/icons-material";
 import { Alert, AlertTitle, Button } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";

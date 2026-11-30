@@ -195,6 +195,15 @@ export const fetchQTVerifies = (input: FetchQTVerifiesInput) => {
   });
 };
 
+export const fetchVerifyById = (id: string) => {
+  return queryOptions({
+    queryKey: [QUERY_KEY, "qt/verifies/id", id],
+    queryFn: () => {
+      return ipc.invoke("qt/verifies/id", id);
+    },
+  });
+};
+
 export const fetchQTQuartors = (input: FetchQuartorsInput) => {
   return queryOptions({
     queryKey: [QUERY_KEY, "qt/quartors", input],
