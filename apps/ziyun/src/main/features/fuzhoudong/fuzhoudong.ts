@@ -5,12 +5,7 @@ import { hydrateSubject } from "#main/utils/hydrate-subject";
 import { resolvedFlaws as resolveCHR501Flaws } from "#shared/functions/chr501";
 import { calculateMaxDiff, calculateResult } from "#shared/functions/chr502";
 import { resolveCHR503 } from "#shared/functions/chr503";
-import {
-  calcFlawType,
-  calcNote,
-  resolveMemoInfo,
-} from "#shared/functions/chr52a";
-import { divideBy10, mathFormat } from "#shared/functions/math";
+import { divideBy10 } from "#shared/functions/math";
 import { FUZHOUDONG_STORAGE_KEY } from "#shared/instances/constants";
 import type { FUZHOUDONG } from "#shared/instances/schema";
 import { fuzhoudong } from "#shared/instances/schema";
@@ -23,7 +18,6 @@ import type { AppCradle } from "../types";
 import type { I501Record } from "./501";
 import type { I502Record } from "./502";
 import type { I503 } from "./503";
-import type { I52a } from "./52a";
 
 export class Fuzhoudong {
   private state$: BehaviorSubject<FUZHOUDONG>;
@@ -56,7 +50,23 @@ export class Fuzhoudong {
     return this.state$.getValue();
   }
 
-  async sendCHR501ToServer(params: I501Record) {
+  async handleUploadCHR501(id: string) {
+    const chr501Params = await this.resolveCHR501Input(id);
+
+    return this.sendCHR501ToServer(chr501Params);
+  }
+  async handleUploadCHR502(ids: string[]) {
+    const chr502Params = await this.resolveCHR502Input(ids);
+
+    return this.sendCHR502ToServer(chr502Params);
+  }
+  async handleUploadCHR503(id: string) {
+    const chr503Params = await this.resolveCHR503Input(id);
+
+    return this.sendCHR503ToServer(chr503Params);
+  }
+
+  private async sendCHR501ToServer(params: I501Record) {
     const body = JSON.stringify(params);
     const url = new URL(
       `/pmss/example.do`,
@@ -93,7 +103,7 @@ export class Fuzhoudong {
 
     return data;
   }
-  async sendCHR502ToServer(params: I502Record) {
+  private async sendCHR502ToServer(params: I502Record) {
     const body = JSON.stringify(params);
     const url = new URL(
       `/pmss/example.do`,
@@ -129,7 +139,7 @@ export class Fuzhoudong {
 
     return data;
   }
-  async sendCHR503ToServer(params: I503) {
+  private async sendCHR503ToServer(params: I503) {
     const body = JSON.stringify(params);
     const url = new URL(
       `/pmss/example.do`,
@@ -165,23 +175,7 @@ export class Fuzhoudong {
 
     return data;
   }
-  async handleUploadCHR501(id: string) {
-    const chr501Params = await this.resolveCHR501InputParams(id);
-
-    return this.sendCHR501ToServer(chr501Params);
-  }
-  async handleUploadCHR502(ids: string[]) {
-    const chr502Params = await this.resolveCHR502InputParams(ids);
-
-    return this.sendCHR502ToServer(chr502Params);
-  }
-  async handleUploadCHR503(id: string) {
-    const chr503Params = await this.resolveCHR503InputParams(id);
-
-    return this.sendCHR503ToServer(chr503Params);
-  }
-
-  async resolveCHR501InputParams(id: string): Promise<I501Record> {
+  private async resolveCHR501Input(id: string): Promise<I501Record> {
     const { rows } = await this.mdb.root().verifies().equal("szIDs", id);
     const firstRecord = rows.at(0);
 
@@ -985,7 +979,7 @@ export class Fuzhoudong {
       img20_lj: "",
     };
   }
-  async resolveCHR502InputParams(ids: string[]): Promise<I502Record> {
+  private async resolveCHR502Input(ids: string[]): Promise<I502Record> {
     const { rows } = await this.mdb.root().quartors().in("szIDs", ids);
 
     if (rows.length < 5) {
@@ -1758,7 +1752,7 @@ export class Fuzhoudong {
       bz: "",
     };
   }
-  async resolveCHR503InputParams(id: string): Promise<I503> {
+  private async resolveCHR503Input(id: string): Promise<I503> {
     const { rows } = await this.mdb.root().Quartor().equal("szIDs", id);
     const firstRecord = rows.at(0);
 
@@ -2136,130 +2130,6 @@ export class Fuzhoudong {
       tszz: "",
       zgld: "",
       bz: "",
-    };
-  }
-  async resolveCHR52AInputParams(id: string): Promise<I52a> {
-    const { rows } = await this.mdb.root().detections().equal("szIDs", id);
-    const firstRecord = rows.at(0);
-
-    if (!firstRecord) {
-      throw new Error(`未能找到#${id}对应的记录`);
-    }
-
-    const corporation = await this.mdb.app().corporation();
-    const { rows: datas } = await this.mdb
-      .root()
-      .detections_data()
-      .equal("opid", firstRecord.szIDs);
-    const memoInfo = resolveMemoInfo(firstRecord.szMemo);
-    const flawGroup = mapGroupBy(
-      datas,
-      (data) => `${data.nBoard}-${data.nChannel}`,
-    );
-
-    const renderFlawCount = (board: number, channel: number) => {
-      return flawGroup.get(`${board}-${channel}`)?.length || "无";
-    };
-
-    const calcQxslwz = (board: number, channel: number) => {
-      const typeNumber = memoInfo.get(`${board}-${channel}`);
-      const flawType = calcFlawType(typeNumber);
-
-      if (flawType !== "裂纹") {
-        return "";
-      }
-
-      const flaws = flawGroup.get(`${board}-${channel}`) || [];
-      const db = flaws?.at(0)?.nAtten || 0;
-
-      return `${divideBy10(db)}dB;${flaws.map((flaw) => mathFormat(flaw.fltValueX, { precision: 0 })).join(" ")}`;
-    };
-
-    return {
-      xrsj: dayjs().format("YYYY-MM-DD HH:mm:ss"),
-      dwmc: corporation.Factory || "",
-      tssj: dayjs(firstRecord.tmnow).format("YYYY-MM-DD HH:mm:ss"),
-      zx: firstRecord.szWHModel || "",
-      zh: firstRecord.szIDsWheel || "",
-      czzzrq: firstRecord.szTMMake || "",
-      czzzdw: firstRecord.szIDsMake || "",
-      ldsczzrq: firstRecord.szTMFirst || "",
-      ldsczzdw: firstRecord.szIDsFirst || "",
-      ldmczzrq: firstRecord.szTMLast || "",
-      ldmczzdw: firstRecord.szIDsLast || "",
-
-      ttbh1: `左穿透: ${renderFlawCount(0, 0)}`,
-      qxslwz1: calcQxslwz(0, 0),
-      qxlx1: calcFlawType(memoInfo.get("0-0")),
-
-      ttbh2: `左A01: ${renderFlawCount(0, 1)}`,
-      qxslwz2: calcQxslwz(0, 1),
-      qxlx2: calcFlawType(memoInfo.get("0-1")),
-
-      ttbh3: `左A02: ${renderFlawCount(0, 2)}`,
-      qxslwz3: calcQxslwz(0, 2),
-      qxlx3: calcFlawType(memoInfo.get("0-2")),
-
-      ttbh4: `左轮座01: ${renderFlawCount(0, 3)}`,
-      qxslwz4: calcQxslwz(0, 3),
-      qxlx4: calcFlawType(memoInfo.get("0-3")),
-
-      ttbh5: `左轮座02: ${renderFlawCount(0, 4)}`,
-      qxslwz5: calcQxslwz(0, 4),
-      qxlx5: calcFlawType(memoInfo.get("0-4")),
-
-      ttbh6: "",
-      qxslwz6: "",
-      qxlx6: "",
-
-      ttbh7: `右穿透: ${renderFlawCount(1, 0)}`,
-      qxslwz7: calcQxslwz(1, 0),
-      qxlx7: calcFlawType(memoInfo.get("1-0")),
-
-      ttbh8: `右A01: ${renderFlawCount(1, 1)}`,
-      qxslwz8: calcQxslwz(1, 1),
-      qxlx8: calcFlawType(memoInfo.get("1-1")),
-
-      ttbh9: `右A02: ${renderFlawCount(1, 2)}`,
-      qxslwz9: calcQxslwz(1, 2),
-      qxlx9: calcFlawType(memoInfo.get("1-2")),
-
-      ttbh10: `右轮座01: ${renderFlawCount(1, 3)}`,
-      qxslwz10: calcQxslwz(1, 3),
-      qxlx10: calcFlawType(memoInfo.get("1-3")),
-
-      ttbh11: `右轮座02: ${renderFlawCount(1, 4)}`,
-      qxslwz11: calcQxslwz(1, 4),
-      qxlx11: calcFlawType(memoInfo.get("1-4")),
-
-      ttbh12: "",
-      qxslwz12: "",
-      qxlx12: "",
-
-      ttbh13: "",
-      qxslwz13: "",
-      qxlx13: "",
-
-      ttbh14: "",
-      qxslwz14: "",
-      qxlx14: "",
-
-      ttbh15: "",
-      qxslwz15: "",
-      qxlx15: "",
-
-      zzjsmt: "",
-      yzjsmt: "",
-      zlzsmt: "",
-      ylzsmt: "",
-      zctsmt: "",
-      yctsmt: "",
-
-      clff: calcNote(datas, firstRecord.szMemo),
-      tsg: firstRecord.szUsername || "",
-      gz: "",
-      zjy: "",
-      ysy: "",
     };
   }
 }

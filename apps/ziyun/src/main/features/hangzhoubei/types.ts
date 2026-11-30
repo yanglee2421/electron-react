@@ -17,4 +17,12 @@ export interface IPCContract {
     args: [string];
     return: ReturnType<Hangzhoubei["handleUploadCHR503"]>;
   };
+  "HMIS/hangzhoubei_chr53a": {
+    args: [UploadCHR53AInput];
+    return: ReturnType<Hangzhoubei["handleUploadCHR53A"]>;
+  };
+}
+
+export interface UploadCHR53AInput {
+  ids: string[];
 }

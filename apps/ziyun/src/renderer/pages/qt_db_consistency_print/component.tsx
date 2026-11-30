@@ -80,9 +80,11 @@ export const Component = () => {
                         </Col>
                         <Col>
                           <Cell>编号</Cell>
-                          {of(11 + 3 + 1).map((i) => (
-                            <Cell key={i}></Cell>
-                          ))}
+                          {[1, 3, 11].map((count) => {
+                            return of(count).map((i) => (
+                              <Cell key={i}>{i}</Cell>
+                            ));
+                          })}
                         </Col>
                         <Col>
                           <Cell>波幅</Cell>

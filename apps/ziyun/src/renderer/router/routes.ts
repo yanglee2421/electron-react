@@ -294,6 +294,12 @@ export const routes: RouteObject[] = [
             path: "hangzhoubei",
             children: [
               {
+                path: "detection",
+                lazy: () => {
+                  return import("#renderer/pages/hangzhoubei_detection/component");
+                },
+              },
+              {
                 path: "verify",
                 lazy: () => {
                   return import("#renderer/pages/hangzhoubei_verify/component");

@@ -289,6 +289,11 @@ export const Sidebar = (props: SidebarProps) => {
             <React.Activity mode={showHangzhoubei ? "visible" : "hidden"}>
               <NavCollapse label={"杭州北车辆段"}>
                 <NavButton
+                  path="/hangzhoubei/detection"
+                  label="现车作业"
+                  icon={<Train />}
+                />
+                <NavButton
                   path="/hangzhoubei/verify"
                   label="日常校验"
                   icon={<CalendarTodayRounded />}
