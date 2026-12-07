@@ -142,7 +142,20 @@ const resource$ = new Observable((sub) => {
       return arg.startsWith("app-ziyun://");
     });
 
-    appWindow.show(openURL);
+    if (openURL) {
+      appWindow.show(openURL);
+      return;
+    }
+
+    const { profile } = container.cradle;
+    const trayEnabled = profile.state.trayEnabled;
+    const openAtLogin = app.getLoginItemSettings().openAtLogin;
+    const slientStartUp = openAtLogin && trayEnabled;
+
+    if (!slientStartUp) {
+      appWindow.show();
+      return;
+    }
   }),
   catchError((error) => {
     if (is.dev) {
