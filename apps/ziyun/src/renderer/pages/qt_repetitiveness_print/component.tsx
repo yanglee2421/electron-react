@@ -20,43 +20,8 @@ import * as mathjs from "mathjs";
 import React from "react";
 import { Link, useSearchParams } from "react-router";
 
-const calcAave = (value: number) => {
-  return mathjs.multiply(100, mathjs.divide(value, 255));
-};
-
-const calcAaveCell = (value?: number | null) => {
-  if (typeof value !== "number") {
-    return "";
-  }
-
-  const aavePercent = calcAave(value);
-
-  return (
-    mathjs.format(aavePercent, {
-      precision: 1,
-      notation: "fixed",
-    }) + "%"
-  );
-};
-
-const calcDiffAaveCell = (value?: number | null) => {
-  if (typeof value !== "number") {
-    return "";
-  }
-
-  const aavePercent = calcAave(value);
-  const diff = mathjs.abs(mathjs.subtract(aavePercent, 80));
-
-  return (
-    mathjs.format(diff, {
-      precision: 1,
-      notation: "fixed",
-    }) + "%"
-  );
-};
-
 const calcRowNo = (i: number) => {
-  if (isClamped(i, 0, 1)) {
+  if (i === 1) {
     return i;
   }
 
@@ -68,7 +33,7 @@ const calcRowNo = (i: number) => {
     return i - 4;
   }
 
-  if (isClamped(i, 16, 16)) {
+  if (i === 16) {
     return i - 15;
   }
 
@@ -83,35 +48,76 @@ const calcRowNo = (i: number) => {
   return 0;
 };
 
-class MathNode<TArgs extends unknown[], TReturn> {
-  private ref: TReturn;
-  // private
-  constructor(calc: (...args: TArgs) => TReturn, ...val: TArgs) {
-    try {
-      this.ref = calc(...val);
-    } catch (error) {
-      console.error(error);
-    }
+type FlawType = typeof schema.quartorsData.$inferSelect;
+
+class FlawCell {
+  private flaw: FlawType | null;
+  constructor(flaw: FlawType | null) {
+    this.flaw = flaw;
   }
 
-  get value() {
-    const val = this.mathType || 0;
+  /**@abstract
+   * Get the aave value of the flaw
+   */
+  get aave() {
+    const value = this.flaw?.fFWValue || 0;
 
-    return;
+    return mathjs.multiply(
+      mathjs.bignumber(100),
+      mathjs.divide(mathjs.bignumber(value), mathjs.bignumber(255)),
+    );
   }
-  get node() {
-    if (typeof this.mathType !== "number") {
+  /**@abstract
+   * Show flaw aave in the cell, if flaw is null, return empty string
+   */
+  get aaveNode() {
+    if (typeof this.flaw?.fFWValue !== "number") {
       return "";
     }
 
-    return mathjs.format(this.value, {
+    const formated = mathjs.format(this.aave, {
       precision: 1,
+      notation: "fixed",
+    });
+
+    return formated + "%";
+  }
+
+  /**
+   * Show flaw x position in the cell, if flaw is null, return empty string
+   */
+  get xNode() {
+    if (typeof this.flaw?.fltValueX !== "number") {
+      return "";
+    }
+
+    return mathjs.format(this.flaw.fltValueX, {
+      precision: 0,
       notation: "fixed",
     });
   }
 }
 
-type RecordType = typeof schema.quartorsData.$inferSelect;
+class BigNumberCell {
+  private originValue: mathjs.BigNumber;
+
+  constructor(value: mathjs.BigNumber) {
+    this.originValue = value;
+  }
+
+  get node() {
+    const formated = mathjs.format(this.originValue, {
+      precision: 1,
+      notation: "fixed",
+    });
+
+    return formated + "%";
+  }
+
+  get value() {
+    return this.originValue;
+  }
+}
 
 export const Component = () => {
   const RowHeight = React.use(CellHeightContext);
@@ -160,7 +166,7 @@ export const Component = () => {
     Array.from(flawMap).map(([key, value]) => [key, new FlawHelper(value)]),
   );
 
-  const flawTable = rows.reduce((map, row) => {
+  const flawCellTable = rows.reduce((map, row) => {
     const helper = helperMap.get(row.szIDs);
     const leftCt = helper?.leftCt || null;
     const leftXhc = helper?.leftXhc || [];
@@ -168,7 +174,7 @@ export const Component = () => {
     const rightCt = helper?.rightCt || null;
     const rightXhc = helper?.rightXhc || [];
     const rightLz = helper?.rightLz || [];
-    const column: Array<RecordType | null> = [
+    const flaws: Array<FlawType | null> = [
       leftCt,
       ...leftXhc,
       ...leftLz,
@@ -177,39 +183,72 @@ export const Component = () => {
       ...rightLz,
     ];
 
+    const column = flaws.map((flaw) => new FlawCell(flaw));
+
     map.set(row.szIDs, column);
 
     return map;
-  }, new Map<string | null, Array<RecordType | null>>());
+  }, new Map<string | null, FlawCell[]>());
 
-  const aTable = Array.from(flawTable).reduce((map, [key, value]) => {
-    const column = value.map((i) => {
-      return new MathNode(i?.fFWValue, () => {
-        return mathjs.multiply(
-          mathjs.bignumber(100),
-          mathjs.divide(mathjs.bignumber(num), mathjs.bignumber(255)),
-        );
-      });
+  /**
+   * 算出每个伤的aave平均值，并存入meanColumn中
+   * 用于渲染表格的Aave列
+   * 同时以此计算每个伤的aave与平均值的差值，并存入meanDiffTable中
+   */
+  const meanColumn = of(30).reduce<BigNumberCell[]>((column, _, index) => {
+    const input = rows.map((row) => {
+      const flawCells = flawCellTable.get(row.szIDs) || [];
+
+      return mathjs.bignumber(flawCells[index].aave.toString());
+    });
+
+    const value = mathjs.mean(input);
+    const bigNumberCell = new BigNumberCell(value);
+
+    column.push(bigNumberCell);
+
+    return column;
+  }, []);
+
+  /**
+   * 算出每个伤的aave与平均值的差值，并存入meanDiffTable中
+   * 以便后续计算Δ和Re
+   */
+  const differenceTable = [...flawCellTable].reduce((map, [key, flawCells]) => {
+    const column = flawCells.map((flawCell, index) => {
+      const meanValue = meanColumn[index].value;
+      const diffValue = mathjs.abs(mathjs.subtract(flawCell.aave, meanValue));
+      const bigNumber = mathjs.bignumber(diffValue.toString());
+
+      return new BigNumberCell(bigNumber);
     });
 
     map.set(key, column);
 
     return map;
-  }, new Map<string | null, MathNode[]>());
+  }, new Map<string | null, BigNumberCell[]>());
 
-  const meanColumn = of(30).reduce<mathjs.BigNumber[]>((column, _, index) => {
+  /**
+   * 算出每个伤的aave与平均值的差值的最大值，并存入deltaColumn中
+   * 并记录最大差值的那flawCell
+   * 以便后续计算Re
+   */
+  const deltaColumn = of(30).reduce<BigNumberCell[]>((column, _, index) => {
     const input = rows.map((row) => {
-      const list = aTable.get(row.szIDs) || [];
+      const meanDiffCells = differenceTable.get(row.szIDs) || [];
 
-      return list[index];
+      return meanDiffCells[index].value.toString();
     });
 
-    const value = mathjs.mean();
+    const value = mathjs.max(input.map((v) => mathjs.bignumber(v)));
+    const bigNumberCell = new BigNumberCell(value);
 
-    column.push(value);
+    column.push(bigNumberCell);
 
     return column;
   }, []);
+
+  const reColumn = deltaColumn.map((deltaCell) => {});
 
   return (
     <PDFViewer
@@ -246,57 +285,14 @@ export const Component = () => {
                 </Col>
                 <Col>
                   <Cell>端面</Cell>
-                  <Cell>
-                    {helperMap
-                      .get(rows[0].szIDs)
-                      ?.leftCt?.fltValueX?.toFixed(0)}
-                  </Cell>
-                  {of(3).map((i, index) => {
-                    return (
-                      <Cell key={i}>
-                        {helperMap
-                          .get(rows[0].szIDs)
-                          ?.leftXhc[index]?.fltValueX?.toFixed(0)}
-                      </Cell>
-                    );
-                  })}
-                  {of(11).map((i, index) => {
-                    return (
-                      <Cell key={i}>
-                        {helperMap
-                          .get(rows[0].szIDs)
-                          ?.leftLz[index]?.fltValueX?.toFixed(0)}
-                      </Cell>
-                    );
-                  })}
-                  <Cell>
-                    {helperMap
-                      .get(rows[0].szIDs)
-                      ?.rightCt?.fltValueX?.toFixed(0)}
-                  </Cell>
-                  {of(3).map((i, index) => {
-                    return (
-                      <Cell key={i}>
-                        {helperMap
-                          .get(rows[0].szIDs)
-                          ?.rightXhc[index]?.fltValueX?.toFixed(0)}
-                      </Cell>
-                    );
-                  })}
-                  {of(11).map((i, index) => {
-                    return (
-                      <Cell key={i}>
-                        {helperMap
-                          .get(rows[0].szIDs)
-                          ?.rightLz[index]?.fltValueX?.toFixed(0)}
-                      </Cell>
-                    );
+                  {flawCellTable.get(rows[0].szIDs)?.map((flawCell, index) => {
+                    return <Cell key={index}>{flawCell.xNode}</Cell>;
                   })}
                 </Col>
                 <Col>
                   <Cell>Aave</Cell>
-                  {of((1 + 3 + 11) * 2).map((i) => {
-                    return <Cell key={i}>{i}</Cell>;
+                  {meanColumn.map((value, index) => {
+                    return <Cell key={index}>{value.node}</Cell>;
                   })}
                 </Col>
                 {rows.map((row, index) => {
@@ -304,125 +300,29 @@ export const Component = () => {
                     <React.Fragment key={row.recID}>
                       <Col>
                         <Cell>{`A${index + 1}`}</Cell>
-                        <Cell>
-                          {calcAaveCell(
-                            helperMap.get(rows[index].szIDs)?.leftCt?.fFWValue,
-                          )}
-                        </Cell>
-                        {of(3).map((i, flawIndex) => {
-                          return (
-                            <Cell key={i}>
-                              {calcAaveCell(
-                                helperMap.get(rows[index].szIDs)?.leftXhc[
-                                  flawIndex
-                                ]?.fFWValue,
-                              )}
-                            </Cell>
-                          );
-                        })}
-                        {of(11).map((i, flawIndex) => {
-                          return (
-                            <Cell key={i}>
-                              {calcAaveCell(
-                                helperMap.get(rows[index].szIDs)?.leftLz[
-                                  flawIndex
-                                ]?.fFWValue,
-                              )}
-                            </Cell>
-                          );
-                        })}
-                        <Cell>
-                          {calcAaveCell(
-                            helperMap.get(rows[index].szIDs)?.rightCt?.fFWValue,
-                          )}
-                        </Cell>
-                        {of(3).map((i, flawIndex) => {
-                          return (
-                            <Cell key={i}>
-                              {calcAaveCell(
-                                helperMap.get(rows[index].szIDs)?.rightXhc[
-                                  flawIndex
-                                ]?.fFWValue,
-                              )}
-                            </Cell>
-                          );
-                        })}
-                        {of(11).map((i, flawIndex) => {
-                          return (
-                            <Cell key={i}>
-                              {calcAaveCell(
-                                helperMap.get(rows[index].szIDs)?.rightLz[
-                                  flawIndex
-                                ]?.fFWValue,
-                              )}
-                            </Cell>
-                          );
-                        })}
+                        {flawCellTable
+                          .get(rows[index].szIDs)
+                          ?.map((flawCell, flawIndex) => {
+                            return (
+                              <Cell key={flawIndex}>{flawCell.aaveNode}</Cell>
+                            );
+                          })}
                       </Col>
                       <Col>
                         <Cell>{`ΔA${index + 1}`}</Cell>
-                        <Cell>
-                          {calcDiffAaveCell(
-                            helperMap.get(rows[index].szIDs)?.rightCt?.fFWValue,
-                          )}
-                        </Cell>
-                        {of(3).map((i, flawIndex) => {
-                          return (
-                            <Cell key={i}>
-                              {calcAaveCell(
-                                helperMap.get(rows[index].szIDs)?.leftXhc[
-                                  flawIndex
-                                ]?.fFWValue,
-                              )}
-                            </Cell>
-                          );
-                        })}
-                        {of(11).map((i, flawIndex) => {
-                          return (
-                            <Cell key={i}>
-                              {calcDiffAaveCell(
-                                helperMap.get(rows[index].szIDs)?.leftLz[
-                                  flawIndex
-                                ]?.fFWValue,
-                              )}
-                            </Cell>
-                          );
-                        })}
-                        <Cell>
-                          {calcDiffAaveCell(
-                            helperMap.get(rows[index].szIDs)?.rightCt?.fFWValue,
-                          )}
-                        </Cell>
-                        {of(3).map((i, flawIndex) => {
-                          return (
-                            <Cell key={i}>
-                              {calcDiffAaveCell(
-                                helperMap.get(rows[index].szIDs)?.rightXhc[
-                                  flawIndex
-                                ]?.fFWValue,
-                              )}
-                            </Cell>
-                          );
-                        })}
-                        {of(11).map((i, flawIndex) => {
-                          return (
-                            <Cell key={i}>
-                              {calcDiffAaveCell(
-                                helperMap.get(rows[index].szIDs)?.rightLz[
-                                  flawIndex
-                                ]?.fFWValue,
-                              )}
-                            </Cell>
-                          );
-                        })}
+                        {differenceTable
+                          .get(rows[index].szIDs)
+                          ?.map((value, flawIndex) => {
+                            return <Cell key={flawIndex}>{value.node}</Cell>;
+                          })}
                       </Col>
                     </React.Fragment>
                   );
                 })}
                 <Col>
                   <Cell>Δ</Cell>
-                  {of((1 + 3 + 11) * 2).map((i) => {
-                    return <Cell key={i}>{i}</Cell>;
+                  {deltaColumn.map((cell, index) => {
+                    return <Cell key={index}>{cell.node}</Cell>;
                   })}
                 </Col>
                 <Col>
