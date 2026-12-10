@@ -51,6 +51,10 @@ const calcRowNo = (i: number) => {
 type FlawType = typeof schema.quartorsData.$inferSelect;
 
 class FlawCell {
+  private _aave: mathjs.MathType | null = null;
+  private _aaveNode: string | null = null;
+  private _xNode: string | null = null;
+
   private flaw: FlawType | null;
   constructor(flaw: FlawType | null) {
     this.flaw = flaw;
@@ -60,17 +64,26 @@ class FlawCell {
    * Get the aave value of the flaw
    */
   get aave() {
-    const value = this.flaw?.fFWValue || 0;
+    if (this._aave) {
+      return this._aave;
+    }
 
-    return mathjs.multiply(
+    const value = this.flaw?.fFWValue || 0;
+    this._aave = mathjs.multiply(
       mathjs.bignumber(100),
       mathjs.divide(mathjs.bignumber(value), mathjs.bignumber(255)),
     );
+
+    return this._aave;
   }
   /**@abstract
    * Show flaw aave in the cell, if flaw is null, return empty string
    */
   get aaveNode() {
+    if (this._aaveNode) {
+      return this._aaveNode;
+    }
+
     if (typeof this.flaw?.fFWValue !== "number") {
       return "";
     }
@@ -80,38 +93,53 @@ class FlawCell {
       notation: "fixed",
     });
 
-    return formated + "%";
+    this._aaveNode = formated + "%";
+
+    return this._aaveNode;
   }
 
   /**
    * Show flaw x position in the cell, if flaw is null, return empty string
    */
   get xNode() {
+    if (this._xNode) {
+      return this._xNode;
+    }
+
     if (typeof this.flaw?.fltValueX !== "number") {
       return "";
     }
 
-    return mathjs.format(this.flaw.fltValueX, {
+    this._xNode = mathjs.format(this.flaw.fltValueX, {
       precision: 0,
       notation: "fixed",
     });
+
+    return this._xNode;
   }
 }
 
 class BigNumberCell {
-  private originValue: mathjs.BigNumber;
+  private _node: string | null = null;
 
+  private originValue: mathjs.BigNumber;
   constructor(value: mathjs.BigNumber) {
     this.originValue = value;
   }
 
   get node() {
+    if (this._node) {
+      return this._node;
+    }
+
     const formated = mathjs.format(this.originValue, {
       precision: 1,
       notation: "fixed",
     });
 
-    return formated + "%";
+    this._node = formated + "%";
+
+    return this._node;
   }
 
   get value() {
