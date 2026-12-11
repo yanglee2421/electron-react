@@ -261,6 +261,12 @@ export class QT {
   }
 
   migrateDB({ source, target }: QTMigrateDBInput) {
+    try {
+      fs.accessSync(target, fs.constants.W_OK);
+    } catch {
+      throw new Error("无法写入目标数据库文件, 没有对目标文件进行写入的权限");
+    }
+
     const sourceDB = drizzle({
       client: new DatabaseSync(source),
     });
