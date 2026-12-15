@@ -252,14 +252,14 @@ export const Component = () => {
           );
           const bigNumber = mathjs.bignumber(diffValue.toString());
 
-          return new BigNumberCell(bigNumber);
+          return { diff: new BigNumberCell(bigNumber), flawCell };
         });
 
         map.set(key, column);
 
         return map;
       },
-      new Map<string | null, BigNumberCell[]>(),
+      new Map<string | null, { diff: BigNumberCell; flawCell: FlawCell }[]>(),
     );
 
     /**
@@ -267,22 +267,44 @@ export const Component = () => {
      * 并记录最大差值的那flawCell
      * 以便后续计算Re
      */
-    const deltaColumn = of(30).reduce<BigNumberCell[]>((column, _, index) => {
+    const deltaColumn = of(30).reduce<
+      { delta: BigNumberCell; a0?: FlawCell }[]
+    >((column, _, index) => {
+      const diffToFlawCell = new Map<string, FlawCell>();
       const input = rows.map((row) => {
         const meanDiffCells = differenceTable.get(row.szIDs) || [];
+        const item = meanDiffCells[index];
+        const key = item.diff.value.toString();
 
-        return meanDiffCells[index].value.toString();
+        diffToFlawCell.set(key, item.flawCell);
+
+        return key;
       });
 
       const value = mathjs.max(input.map((v) => mathjs.bignumber(v)));
-      const bigNumberCell = new BigNumberCell(value);
+      const a0 = diffToFlawCell.get(value.toString());
+      const bigNumberCell = { delta: new BigNumberCell(value), a0 };
 
       column.push(bigNumberCell);
 
       return column;
     }, []);
 
-    const reColumn = deltaColumn.map((deltaCell) => {});
+    const reColumn = deltaColumn.map((deltaCell, index) => {
+      const a0 = deltaCell.a0;
+
+      if (!a0) {
+        throw new Error("A0 is falsy");
+      }
+
+      const aave = meanColumn[index].value;
+      const mathType = mathjs.multiply(
+        20,
+        mathjs.log10(mathjs.bignumber(mathjs.divide(a0.aave, aave).toString())),
+      );
+
+      return new BigNumberCell(mathjs.bignumber(mathType.toString()));
+    });
 
     return (
       <PDFViewer
@@ -349,7 +371,9 @@ export const Component = () => {
                           {differenceTable
                             .get(rows[index].szIDs)
                             ?.map((value, flawIndex) => {
-                              return <Cell key={flawIndex}>{value.node}</Cell>;
+                              return (
+                                <Cell key={flawIndex}>{value.diff.node}</Cell>
+                              );
                             })}
                         </Col>
                       </React.Fragment>
@@ -358,13 +382,13 @@ export const Component = () => {
                   <Col>
                     <Cell>Δ</Cell>
                     {deltaColumn.map((cell, index) => {
-                      return <Cell key={index}>{cell.node}</Cell>;
+                      return <Cell key={index}>{cell.delta.node}</Cell>;
                     })}
                   </Col>
                   <Col>
                     <Cell>Re</Cell>
-                    {of((1 + 3 + 11) * 2).map((i) => {
-                      return <Cell key={i}>{i}</Cell>;
+                    {reColumn.map((i, index) => {
+                      return <Cell key={index}>{i.node}</Cell>;
                     })}
                   </Col>
                   <Col>
