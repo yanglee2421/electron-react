@@ -48,11 +48,17 @@ const calcRowNo = (i: number) => {
   return 0;
 };
 
+const format = (value: any) => {
+  return mathjs.format(value, {
+    precision: 1,
+    notation: "fixed",
+  });
+};
+
 type FlawType = typeof schema.quartorsData.$inferSelect;
 
 class FlawCell {
-  private _aave: mathjs.MathType | null = null;
-  private _aaveNode: string | null = null;
+  private _aave: string | null = null;
   private _xNode: string | null = null;
 
   private flaw: FlawType | null;
@@ -60,67 +66,46 @@ class FlawCell {
     this.flaw = flaw;
   }
 
-  /**@abstract
-   * Get the aave value of the flaw
-   */
   get aave() {
-    if (this._aave) {
-      return this._aave;
-    }
+    if (typeof this._aave !== "string") {
+      const value = this.flaw?.fFWValue || 0;
+      const aaveP = mathjs.multiply(
+        mathjs.bignumber(100),
+        mathjs.divide(mathjs.bignumber(value), mathjs.bignumber(255)),
+      );
 
-    const value = this.flaw?.fFWValue || 0;
-    this._aave = mathjs.multiply(
-      mathjs.bignumber(100),
-      mathjs.divide(mathjs.bignumber(value), mathjs.bignumber(255)),
-    );
+      this._aave = format(aaveP);
+    }
 
     return this._aave;
   }
-  /**@abstract
-   * Show flaw aave in the cell, if flaw is null, return empty string
-   */
-  get aaveNode() {
-    if (this._aaveNode) {
-      return this._aaveNode;
-    }
 
+  get aaveNode() {
     if (typeof this.flaw?.fFWValue !== "number") {
       return "";
     }
 
-    const formated = mathjs.format(this.aave, {
-      precision: 1,
-      notation: "fixed",
-    });
-
-    this._aaveNode = formated + "%";
-
-    return this._aaveNode;
+    return this.aave + "%";
   }
 
-  /**
-   * Show flaw x position in the cell, if flaw is null, return empty string
-   */
   get xNode() {
-    if (this._xNode) {
-      return this._xNode;
-    }
-
     if (typeof this.flaw?.fltValueX !== "number") {
       return "";
     }
 
-    this._xNode = mathjs.format(this.flaw.fltValueX, {
-      precision: 0,
-      notation: "fixed",
-    });
+    if (typeof this._xNode !== "string") {
+      this._xNode = mathjs.format(this.flaw.fltValueX, {
+        precision: 0,
+        notation: "fixed",
+      });
+    }
 
     return this._xNode;
   }
 }
 
-class BigNumberCell {
-  private _node: string | null = null;
+class MathCell {
+  private _value: string | null = null;
 
   private originValue: mathjs.BigNumber;
   constructor(value: mathjs.BigNumber) {
@@ -128,22 +113,15 @@ class BigNumberCell {
   }
 
   get node() {
-    if (this._node) {
-      return this._node;
-    }
-
-    const formated = mathjs.format(this.originValue, {
-      precision: 1,
-      notation: "fixed",
-    });
-
-    this._node = formated + "%";
-
-    return this._node;
+    return this.value + "%";
   }
 
   get value() {
-    return this.originValue;
+    if (typeof this._value !== "string") {
+      this._value = format(this.originValue);
+    }
+
+    return this._value;
   }
 }
 
@@ -219,76 +197,62 @@ export const Component = () => {
       return map;
     }, new Map<string | null, FlawCell[]>());
 
-    /**
-     * 算出每个伤的aave平均值，并存入meanColumn中
-     * 用于渲染表格的Aave列
-     * 同时以此计算每个伤的aave与平均值的差值，并存入meanDiffTable中
-     */
-    const meanColumn = of(30).reduce<BigNumberCell[]>((column, _, index) => {
+    const meanColumn = of(30).reduce<MathCell[]>((column, _, index) => {
       const input = rows.map((row) => {
         const flawCells = flawCellTable.get(row.szIDs) || [];
 
-        return mathjs.bignumber(flawCells[index].aave.toString());
+        return mathjs.bignumber(flawCells[index].aave);
       });
 
       const value = mathjs.mean(input);
-      const bigNumberCell = new BigNumberCell(value);
+      const meanCell = new MathCell(value);
 
-      column.push(bigNumberCell);
+      column.push(meanCell);
 
       return column;
     }, []);
 
-    /**
-     * 算出每个伤的aave与平均值的差值，并存入meanDiffTable中
-     * 以便后续计算Δ和Re
-     */
-    const differenceTable = [...flawCellTable].reduce(
-      (map, [key, flawCells]) => {
-        const column = flawCells.map((flawCell, index) => {
-          const meanValue = meanColumn[index].value;
-          const diffValue = mathjs.abs(
-            mathjs.subtract(flawCell.aave, meanValue),
-          );
-          const bigNumber = mathjs.bignumber(diffValue.toString());
+    const deltaATable = [...flawCellTable].reduce((map, [key, flawCells]) => {
+      const column = flawCells.map((flawCell, index) => {
+        const meanValue = meanColumn[index].value;
+        const deltaA = mathjs.abs(
+          mathjs.subtract(
+            mathjs.bignumber(flawCell.aave),
+            mathjs.bignumber(meanValue),
+          ),
+        );
 
-          return { diff: new BigNumberCell(bigNumber), flawCell };
-        });
-
-        map.set(key, column);
-
-        return map;
-      },
-      new Map<string | null, { diff: BigNumberCell; flawCell: FlawCell }[]>(),
-    );
-
-    /**
-     * 算出每个伤的aave与平均值的差值的最大值，并存入deltaColumn中
-     * 并记录最大差值的那flawCell
-     * 以便后续计算Re
-     */
-    const deltaColumn = of(30).reduce<
-      { delta: BigNumberCell; a0?: FlawCell }[]
-    >((column, _, index) => {
-      const diffToFlawCell = new Map<string, FlawCell>();
-      const input = rows.map((row) => {
-        const meanDiffCells = differenceTable.get(row.szIDs) || [];
-        const item = meanDiffCells[index];
-        const key = item.diff.value.toString();
-
-        diffToFlawCell.set(key, item.flawCell);
-
-        return key;
+        return { deltaA: new MathCell(deltaA), flawCell };
       });
 
-      const value = mathjs.max(input.map((v) => mathjs.bignumber(v)));
-      const a0 = diffToFlawCell.get(value.toString());
-      const bigNumberCell = { delta: new BigNumberCell(value), a0 };
+      map.set(key, column);
 
-      column.push(bigNumberCell);
+      return map;
+    }, new Map<string | null, { deltaA: MathCell; flawCell: FlawCell }[]>());
 
-      return column;
-    }, []);
+    const deltaColumn = of(30).reduce<{ delta: MathCell; a0?: FlawCell }[]>(
+      (column, _, index) => {
+        const diffToFlawCell = new Map<string, FlawCell>();
+        const input = rows.map((row) => {
+          const meanDiffCells = deltaATable.get(row.szIDs) || [];
+          const item = meanDiffCells[index];
+          const key = item.deltaA.value;
+
+          diffToFlawCell.set(key, item.flawCell);
+
+          return key;
+        });
+
+        const value = mathjs.max(input.map((v) => mathjs.bignumber(v)));
+        const a0 = diffToFlawCell.get(format(value));
+        const bigNumberCell = { delta: new MathCell(value), a0 };
+
+        column.push(bigNumberCell);
+
+        return column;
+      },
+      [],
+    );
 
     const reColumn = deltaColumn.map((deltaCell, index) => {
       const a0 = deltaCell.a0;
@@ -298,12 +262,17 @@ export const Component = () => {
       }
 
       const aave = meanColumn[index].value;
-      const mathType = mathjs.multiply(
-        20,
-        mathjs.log10(mathjs.bignumber(mathjs.divide(a0.aave, aave).toString())),
+      const divideResult = mathjs.divide(
+        mathjs.bignumber(a0.aave),
+        mathjs.bignumber(aave),
       );
 
-      return new BigNumberCell(mathjs.bignumber(mathType.toString()));
+      const mathType = mathjs.multiply(
+        20,
+        mathjs.log10(mathjs.bignumber(format(divideResult))),
+      );
+
+      return new MathCell(mathjs.bignumber(mathType.toString()));
     });
 
     return (
@@ -368,11 +337,11 @@ export const Component = () => {
                         </Col>
                         <Col>
                           <Cell>{`ΔA${index + 1}`}</Cell>
-                          {differenceTable
+                          {deltaATable
                             .get(rows[index].szIDs)
                             ?.map((value, flawIndex) => {
                               return (
-                                <Cell key={flawIndex}>{value.diff.node}</Cell>
+                                <Cell key={flawIndex}>{value.deltaA.node}</Cell>
                               );
                             })}
                         </Col>
