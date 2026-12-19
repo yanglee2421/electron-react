@@ -2199,6 +2199,7 @@ export class Hangzhoubei {
       tsxz: "初探",
       tsj: firstRow?.szUsername || "",
       tsrq: firstRow?.tmnow ? dayjs(firstRow?.tmnow).format("YYYY-MM-DD") : "",
+      sbbh: corporation.DeviceNO || "",
 
       records: detection.rows.map((i) => {
         return {
