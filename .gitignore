@@ -34,3 +34,6 @@ packages/external-db/drizzle/
 
 # Docker
 .docker-cache
+
+#github
+.github/skills/

@@ -10,8 +10,6 @@
 # RUN apt-get install -y build-essential python3-minimal curl
 # RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
 # RUN apt-get install -y nodejs
-# RUN corepack enable pnpm
-# RUN corepack prepare pnpm@11.21.0 --activate
 # RUN apt-get install -y g++-11 gcc-11
 # RUN update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-11 110
 # RUN update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-11 110
@@ -21,8 +19,10 @@ FROM electron:linux AS build
 ARG NODE_ENV=production
 WORKDIR /app
 COPY .npmrc .
+COPY package.json .
 COPY pnpm-lock.yaml .
 COPY pnpm-workspace.yaml .
+RUN corepack enable pnpm
 RUN --mount=type=cache,id=pnpm-store-cache,target=/root/.local/share/pnpm/store/v11 \
 	pnpm fetch
 COPY . .
