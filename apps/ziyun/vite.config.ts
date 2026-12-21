@@ -16,6 +16,10 @@ const alias = {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react({ compiler: true }), electronPlugin(), reactDevtoolsPlugin()],
+  plugins: [
+    react({ compiler: true }),
+    electronPlugin(),
+    reactDevtoolsPlugin(false),
+  ],
   resolve: { alias },
 });
