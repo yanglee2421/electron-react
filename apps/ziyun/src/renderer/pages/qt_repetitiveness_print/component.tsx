@@ -75,6 +75,18 @@ const calcResult = (re: number) => {
   return re < 3 ? "合格" : "不合格";
 };
 
+const isNum = (value: unknown): value is number => {
+  if (typeof value !== "number") {
+    return false;
+  }
+
+  if (Number.isNaN(value)) {
+    return false;
+  }
+
+  return true;
+};
+
 type FlawType = typeof schema.quartorsData.$inferSelect;
 
 class RowData {
@@ -136,23 +148,23 @@ class RowData {
       this.aave = calcAave(aValues);
     }
 
-    if (this.aave && this.a1) {
+    if (isNum(this.aave) && isNum(this.a1)) {
       this.deltaA1 = calcDelta(this.a1, this.aave);
     }
 
-    if (this.aave && this.a2) {
+    if (isNum(this.aave) && isNum(this.a2)) {
       this.deltaA2 = calcDelta(this.a2, this.aave);
     }
 
-    if (this.aave && this.a3) {
+    if (isNum(this.aave) && isNum(this.a3)) {
       this.deltaA3 = calcDelta(this.a3, this.aave);
     }
 
-    if (this.aave && this.a4) {
+    if (isNum(this.aave) && isNum(this.a4)) {
       this.deltaA4 = calcDelta(this.a4, this.aave);
     }
 
-    if (this.aave && this.a5) {
+    if (isNum(this.aave) && isNum(this.a5)) {
       this.deltaA5 = calcDelta(this.a5, this.aave);
     }
 
@@ -191,21 +203,21 @@ class RowData {
         a0 = null;
     }
 
-    if (a0 && this.aave) {
+    if (isNum(this.aave) && isNum(a0)) {
       this.re = calcRe(a0, this.aave);
     }
 
-    if (typeof this.re === "number") {
+    if (isNum(this.re)) {
       this.result = calcResult(this.re);
     }
   }
 }
 
-interface CellAProps {
+interface NumberCellProps {
   value: number | null;
   precision?: number;
 }
-const CellA = (props: CellAProps) => {
+const NumberCell = (props: NumberCellProps) => {
   const { value, precision = 1 } = props;
 
   return (
@@ -333,7 +345,7 @@ export const Component = () => {
                   <Col>
                     <Cell height={RowHeight * 1.5}>{`Aave\n(%)`}</Cell>
                     {dataTable.map((row, index) => {
-                      return <CellA key={index} value={row.aave} />;
+                      return <NumberCell key={index} value={row.aave} />;
                     })}
                   </Col>
                   {rows.map((record, recIndex) => {
@@ -367,7 +379,7 @@ export const Component = () => {
                                 break;
                             }
 
-                            return <CellA key={rowIndex} value={value} />;
+                            return <NumberCell key={rowIndex} value={value} />;
                           })}
                         </Col>
                         <Col>
@@ -398,7 +410,7 @@ export const Component = () => {
                                 break;
                             }
 
-                            return <CellA key={rowIndex} value={value} />;
+                            return <NumberCell key={rowIndex} value={value} />;
                           })}
                         </Col>
                       </React.Fragment>
@@ -407,13 +419,15 @@ export const Component = () => {
                   <Col>
                     <Cell height={RowHeight * 1.5}>Δ</Cell>
                     {dataTable.map((row, index) => {
-                      return <CellA key={index} value={row.delta} />;
+                      return <NumberCell key={index} value={row.delta} />;
                     })}
                   </Col>
                   <Col>
                     <Cell height={RowHeight * 1.5}>Re</Cell>
                     {dataTable.map((row, index) => {
-                      return <CellA key={index} value={row.re} precision={2} />;
+                      return (
+                        <NumberCell key={index} value={row.re} precision={2} />
+                      );
                     })}
                   </Col>
                   <Col>
