@@ -1,4 +1,4 @@
-import { fetchVerifyById } from "#renderer/api/qt";
+import { fetchQuartorById } from "#renderer/api/qt";
 import { Loading } from "#renderer/components/Loading";
 import {
   Cell,
@@ -144,7 +144,7 @@ export const Component = () => {
   const RowHeight = React.use(CellHeightContext);
 
   const params = useParams();
-  const query = useQuery(fetchVerifyById(params.id!));
+  const query = useQuery(fetchQuartorById(+params.id!));
 
   const renderQuery = () => {
     if (query.isPending) {
@@ -300,17 +300,28 @@ export const Component = () => {
                               <NumberCell value={direction.ct.sCon} />
                               {direction.xhc.map((row, index) => {
                                 return (
-                                  <NumberCell key={index} value={row.sCon} />
+                                  <NumberCell
+                                    key={index}
+                                    value={row.sCon}
+                                    precision={2}
+                                  />
                                 );
                               })}
                               {direction.lz.map((row, index) => {
                                 return (
-                                  <NumberCell key={index} value={row.sCon} />
+                                  <NumberCell
+                                    key={index}
+                                    value={row.sCon}
+                                    precision={2}
+                                  />
                                 );
                               })}
                             </Col>
                           </Row>
-                          <NumberCell value={direction.sCon?.sCon || null} />
+                          <NumberCell
+                            value={direction.sCon?.sCon || null}
+                            precision={2}
+                          />
                         </Col>
                       </Row>
                     </Col>

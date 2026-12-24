@@ -154,6 +154,10 @@ export interface IPC {
     args: [FetchQuartorsInput];
     return: ReturnType<QT["fetchQuartors"]>;
   };
+  "qt/quartors/id": {
+    args: [number];
+    return: ReturnType<QT["fetchQuartorById"]>;
+  };
   "qt/anniversary": {
     args: [AnniversaryInput];
     return: ReturnType<QT["anniversary"]>;

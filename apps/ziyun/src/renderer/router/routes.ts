@@ -386,12 +386,6 @@ export const routes: RouteObject[] = [
                               return import("#renderer/pages/qt-501/component");
                             },
                           },
-                          {
-                            path: "db_consistency",
-                            lazy: () => {
-                              return import("#renderer/pages/qt_db_consistency_print/component");
-                            },
-                          },
                         ],
                       },
                     ],
@@ -404,6 +398,17 @@ export const routes: RouteObject[] = [
                         lazy: () => {
                           return import("#renderer/pages/qt-quartors/component");
                         },
+                      },
+                      {
+                        path: ":id",
+                        children: [
+                          {
+                            path: "db_consistency",
+                            lazy: () => {
+                              return import("#renderer/pages/qt_db_consistency_print/component");
+                            },
+                          },
+                        ],
                       },
                       {
                         path: "502",

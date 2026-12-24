@@ -18,6 +18,7 @@ import {
   Grid,
   IconButton,
   LinearProgress,
+  Link,
   Table,
   TableBody,
   TableCell,
@@ -39,7 +40,7 @@ import {
 import type { schema } from "@yanglee2421/external-db";
 import dayjs from "dayjs";
 import React from "react";
-import { useNavigate } from "react-router";
+import { Link as RouterLink, useNavigate } from "react-router";
 
 type Row = typeof schema.quartors.$inferSelect;
 
@@ -68,9 +69,16 @@ const columns = [
       />
     ),
   }),
-  columnHelper.accessor("szIDs", {
+  columnHelper.accessor("recID", {
     header: "ID",
-    cell: ({ getValue }) => getValue()?.slice(-6),
+    cell: ({ getValue }) => (
+      <Link
+        component={RouterLink}
+        to={`/qt/quartors/${getValue()}/db_consistency`}
+      >
+        {getValue()}
+      </Link>
+    ),
   }),
   columnHelper.accessor("szWHModel", {
     header: "轴型",

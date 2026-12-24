@@ -1097,6 +1097,28 @@ export class QT {
 
     return { count, rows };
   }
+  async fetchQuartorById(recID: number) {
+    const records = await this.db
+      .select()
+      .from(schema.quartors)
+      .where(eq(schema.quartors.recID, recID));
+
+    const record = records.at(0);
+
+    if (!record) {
+      throw new Error("Not Found");
+    }
+
+    const datas = await this.db
+      .select()
+      .from(schema.quartorsData)
+      .where(eq(schema.quartorsData.pRecID, record.recID));
+
+    return {
+      record,
+      datas,
+    };
+  }
   async anniversary(input: AnniversaryInput) {
     const { pageIndex, pageSize } = input;
 

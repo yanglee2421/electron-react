@@ -213,6 +213,15 @@ export const fetchQTQuartors = (input: FetchQuartorsInput) => {
   });
 };
 
+export const fetchQuartorById = (id: number) => {
+  return queryOptions({
+    queryKey: [],
+    queryFn: () => {
+      return ipc.invoke("qt/quartors/id", id);
+    },
+  });
+};
+
 export const fetchQTAnniversary = (input: AnniversaryInput) => {
   return queryOptions({
     queryKey: [QUERY_KEY, "qt/anniversary", input],
