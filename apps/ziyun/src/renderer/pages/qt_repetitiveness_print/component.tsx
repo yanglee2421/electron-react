@@ -58,7 +58,7 @@ const calcAave = (values: number[]) => {
 };
 
 const calcDelta = (a: number, aave: number) => {
-  return Math.abs(a - aave);
+  return aave - a;
 };
 
 const calcMaxDelta = (values: number[]) => {

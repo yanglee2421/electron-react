@@ -76,9 +76,12 @@ const columns = [
         component={RouterLink}
         to={`/qt/quartors/${getValue()}/db_consistency`}
       >
-        {getValue()}
+        #{getValue()}
       </Link>
     ),
+  }),
+  columnHelper.accessor("szIDs", {
+    header: "流水号",
   }),
   columnHelper.accessor("szWHModel", {
     header: "轴型",

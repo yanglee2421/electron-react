@@ -26,7 +26,7 @@ interface Direction {
 }
 
 const calcA = (value: number) => {
-  return (100 * value) / 255;
+  return (value / 255) * 100;
 };
 
 const isNum = (value: unknown): value is number => {
@@ -115,13 +115,13 @@ class RowData {
       return;
     }
 
-    this._deltaA = Math.abs(this.a - value);
+    this._deltaA = this.a - value;
 
     if (!isNum(this.aAve)) {
       return;
     }
 
-    this._sCon = Math.abs(20 * Math.log10(this.a / this.aAve));
+    this._sCon = 20 * Math.log10(this.a / this.aAve);
   }
 }
 
@@ -199,7 +199,6 @@ export const Component = () => {
     const rSCon = resolveSCon([rCt, ...rXhc, ...rLz]);
 
     // Left Right
-
     const directions: Direction[] = [
       // Left
       {
