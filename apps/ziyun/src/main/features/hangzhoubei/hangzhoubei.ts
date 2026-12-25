@@ -12,6 +12,7 @@ import { hangzhoubei } from "#shared/instances/schema";
 import { mapGroupBy } from "@yotulee/run";
 import dayjs from "dayjs";
 import { net } from "electron";
+import fs from "node:fs";
 import type { BehaviorSubject, Subscription } from "rxjs";
 import type { MDB } from "../mdb";
 import type { AppCradle } from "../types";
@@ -247,6 +248,26 @@ export class Hangzhoubei {
       .root()
       .verifies_data()
       .equal("opid", firstRecord.szIDs);
+
+    const rootPath = await this.mdb.rootFolder();
+    const lxhImage = this.mdb.imagePath(rootPath, `${id}.LXH.bmp`);
+    const rxhImage = this.mdb.imagePath(rootPath, `${id}.RXH.bmp`);
+    const llzImage = this.mdb.imagePath(rootPath, `${id}.LLZ.bmp`);
+    const rlzImage = this.mdb.imagePath(rootPath, `${id}.RLZ.bmp`);
+    const lctImage = this.mdb.imagePath(rootPath, `${id}.LCT.bmp`);
+    const rctImage = this.mdb.imagePath(rootPath, `${id}.RCT.bmp`);
+    const img1_lj = await this.resolveBase64(lxhImage);
+    const img2_lj = await this.resolveBase64(rxhImage);
+    const img3_lj = await this.resolveBase64(llzImage);
+    const img4_lj = await this.resolveBase64(rlzImage);
+    const img5_lj = await this.resolveBase64(lctImage);
+    const img6_lj = await this.resolveBase64(rctImage);
+    const img1_mc = `左轴颈根部扫描图`;
+    const img2_mc = `右轴颈根部扫描图`;
+    const img3_mc = `左轮座扫描图`;
+    const img4_mc = `右轮座扫描图`;
+    const img5_mc = `左穿透扫描图`;
+    const img6_mc = `右穿透扫描图`;
 
     const corporation = await this.mdb.app().corporation();
     const channelHelper = resolveCHR501Flaws(datas, detectors);
@@ -992,18 +1013,18 @@ export class Hangzhoubei {
       ysy: "",
       bz: "",
 
-      img1_mc: "",
-      img1_lj: "",
-      img2_mc: "",
-      img2_lj: "",
-      img3_mc: "",
-      img3_lj: "",
-      img4_mc: "",
-      img4_lj: "",
-      img5_mc: "",
-      img5_lj: "",
-      img6_mc: "",
-      img6_lj: "",
+      img1_mc,
+      img1_lj,
+      img2_mc,
+      img2_lj,
+      img3_mc,
+      img3_lj,
+      img4_mc,
+      img4_lj,
+      img5_mc,
+      img5_lj,
+      img6_mc,
+      img6_lj,
       img7_mc: "",
       img7_lj: "",
       img8_mc: "",
@@ -2218,5 +2239,22 @@ export class Hangzhoubei {
         };
       }),
     };
+  }
+
+  async resolveBase64(path: string) {
+    try {
+      const result = await fs.promises.readFile(path, "base64");
+
+      return result;
+    } catch (error) {
+      if (error instanceof Error) {
+        this.logger.error({
+          title: error.message,
+          message: error.stack,
+        });
+      }
+
+      return "";
+    }
   }
 }
