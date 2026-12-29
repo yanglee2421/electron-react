@@ -50,14 +50,6 @@ export const Component = () => {
             >
               日常性能校验表
             </Button>
-            <Button
-              startIcon={<Print />}
-              component={Link}
-              to={`/qt/verifies/${params.id}/db_consistency`}
-              variant="outlined"
-            >
-              灵敏度一致性校验表
-            </Button>
           </Box>
         </CardContent>
       </Card>

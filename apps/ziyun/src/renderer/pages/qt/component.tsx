@@ -79,10 +79,11 @@ import {
 import { useForm } from "@tanstack/react-form";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  columnVisibilityFeature,
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
+  rowPaginationFeature,
+  tableFeatures,
+  useTable,
 } from "@tanstack/react-table";
 import { useDialogs } from "@toolpad/core";
 import type { schema } from "@yanglee2421/external-db";
@@ -723,8 +724,13 @@ const ConfigForm = (props: YiqiListProps) => {
 };
 
 type Row = Omit<typeof schema.userManager.$inferSelect, "pwd">;
-const columnHelper = createColumnHelper<Row>();
-const columns = [
+
+const features = tableFeatures({
+  rowPaginationFeature,
+  columnVisibilityFeature,
+});
+const columnHelper = createColumnHelper<typeof features, Row>();
+const columns = columnHelper.columns([
   columnHelper.accessor("recID", {
     header: "ID",
   }),
@@ -760,7 +766,7 @@ const columns = [
       );
     },
   }),
-];
+]);
 
 interface ActionCellProps {
   rowId: number;
@@ -1057,10 +1063,10 @@ const UsersTable = (props: YiqiListProps) => {
     },
   });
 
-  const data = React.useMemo(() => users.data?.rows || [], [users.data]);
+  const data = users.data?.rows || [];
 
-  const table = useReactTable({
-    getCoreRowModel: getCoreRowModel(),
+  const table = useTable({
+    features,
     columns,
     data,
     getRowId: (r) => r.recID.toString(),
@@ -1104,7 +1110,7 @@ const UsersTable = (props: YiqiListProps) => {
       <TableRow key={row.id}>
         {row.getVisibleCells().map((cell) => (
           <TableCell key={cell.id} padding={cellPaddingMap.get(cell.column.id)}>
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            <table.FlexRender cell={cell} />
           </TableCell>
         ))}
       </TableRow>
@@ -1251,10 +1257,7 @@ const UsersTable = (props: YiqiListProps) => {
                     key={header.id}
                     padding={cellPaddingMap.get(header.column.id)}
                   >
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext(),
-                    )}
+                    <table.FlexRender header={header} />
                   </TableCell>
                 ))}
               </TableRow>
@@ -1269,10 +1272,7 @@ const UsersTable = (props: YiqiListProps) => {
                     key={header.id}
                     padding={cellPaddingMap.get(header.column.id)}
                   >
-                    {flexRender(
-                      header.column.columnDef.footer,
-                      header.getContext(),
-                    )}
+                    <table.FlexRender footer={header} />
                   </TableCell>
                 ))}
               </TableRow>

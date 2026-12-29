@@ -53,11 +53,12 @@ import {
 import { DatePicker } from "@mui/x-date-pickers";
 import { useQuery } from "@tanstack/react-query";
 import {
+  columnGroupingFeature,
+  columnVisibilityFeature,
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  useReactTable,
+  rowPaginationFeature,
+  tableFeatures,
+  useTable,
 } from "@tanstack/react-table";
 import { isClamped, mapGroupBy } from "@yotulee/run";
 import dayjs from "dayjs";
@@ -153,9 +154,13 @@ const initFiles = () => new Set<string>();
 const initIdToItemName = () => new Map<string, string>();
 const initIdToDenominator = () => new Map<string, number>();
 
-const columnHelper = createColumnHelper<Invoice>();
-
-const columns = [
+const features = tableFeatures({
+  rowPaginationFeature,
+  columnVisibilityFeature,
+  columnGroupingFeature,
+});
+const columnHelper = createColumnHelper<typeof features, Invoice>();
+const columns = columnHelper.columns([
   columnHelper.accessor("id", {
     header: "发票号码",
   }),
@@ -193,7 +198,7 @@ const columns = [
       return <DenominatorCell id={row.id} />;
     },
   }),
-];
+]);
 
 const IdToDenominatorContext = React.createContext<IdToDenominatorContextType>([
   initIdToDenominator(),
@@ -445,11 +450,8 @@ type DataGridProps = {
 };
 
 const DataGrid = (props: DataGridProps) => {
-  "use no memo";
-
-  const table = useReactTable({
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
+  const table = useTable({
+    features,
     columns,
     data: props.data,
     getRowId: (row) => row.id,
@@ -481,8 +483,7 @@ const DataGrid = (props: DataGridProps) => {
         <TableRow>
           {row.getVisibleCells().map((cell) => (
             <TableCell key={cell.id}>
-              {cell.getIsPlaceholder() ||
-                flexRender(cell.column.columnDef.cell, cell.getContext())}
+              <table.FlexRender cell={cell} />
             </TableCell>
           ))}
         </TableRow>
@@ -508,11 +509,7 @@ const DataGrid = (props: DataGridProps) => {
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <TableCell key={header.id}>
-                    {header.isPlaceholder ||
-                      flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
+                    <table.FlexRender header={header} />
                   </TableCell>
                 ))}
               </TableRow>
@@ -524,11 +521,7 @@ const DataGrid = (props: DataGridProps) => {
               <TableRow key={footerGroup.id}>
                 {footerGroup.headers.map((header) => (
                   <TableCell key={header.id}>
-                    {header.isPlaceholder ||
-                      flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
+                    <table.FlexRender footer={header} />
                   </TableCell>
                 ))}
               </TableRow>
@@ -539,8 +532,8 @@ const DataGrid = (props: DataGridProps) => {
       <TablePagination
         component={"div"}
         count={table.getRowCount()}
-        page={table.getState().pagination.pageIndex}
-        rowsPerPage={table.getState().pagination.pageSize}
+        page={table.state.pagination.pageIndex}
+        rowsPerPage={table.state.pagination.pageSize}
         rowsPerPageOptions={[50, 100]}
         onPageChange={(_, page) => {
           table.setPageIndex(page);

@@ -22,10 +22,11 @@ import {
 } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import {
+  columnVisibilityFeature,
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
+  rowPaginationFeature,
+  tableFeatures,
+  useTable,
 } from "@tanstack/react-table";
 import type { schema } from "@yanglee2421/external-db";
 import React from "react";
@@ -33,8 +34,12 @@ import { Link as RouterLink } from "react-router";
 
 type Row = typeof schema.dynamic.$inferSelect;
 
-const columnHelper = createColumnHelper<Row>();
-const columns = [
+const features = tableFeatures({
+  rowPaginationFeature,
+  columnVisibilityFeature,
+});
+const columnHelper = createColumnHelper<typeof features, Row>();
+const columns = columnHelper.columns([
   columnHelper.accessor("recID", { header: "ID" }),
   columnHelper.accessor("szIDs", {
     header: "ID",
@@ -49,7 +54,7 @@ const columns = [
   columnHelper.accessor("szWHModel", { header: "轴型" }),
   columnHelper.accessor("szUsername", { header: "用户" }),
   columnHelper.accessor("startTime", { header: "开始时间" }),
-];
+]);
 
 export const Component = () => {
   const [pageIndex, setPageIndex] = React.useState(0);
@@ -61,10 +66,10 @@ export const Component = () => {
     return query.data?.rows || [];
   }, [query.data]);
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     columns,
     data,
-    getCoreRowModel: getCoreRowModel(),
   });
 
   const renderRow = () => {
@@ -105,7 +110,7 @@ export const Component = () => {
       <TableRow key={row.id}>
         {row.getVisibleCells().map((cell) => (
           <TableCell key={cell.id} padding={cellPaddingMap.get(cell.column.id)}>
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            <table.FlexRender cell={cell} />
           </TableCell>
         ))}
       </TableRow>
@@ -142,10 +147,7 @@ export const Component = () => {
                       key={header.id}
                       padding={cellPaddingMap.get(header.column.id)}
                     >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
+                      <table.FlexRender header={header} />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -160,10 +162,7 @@ export const Component = () => {
                       key={header.id}
                       padding={cellPaddingMap.get(header.column.id)}
                     >
-                      {flexRender(
-                        header.column.columnDef.footer,
-                        header.getContext(),
-                      )}
+                      <table.FlexRender footer={header} />
                     </TableCell>
                   ))}
                 </TableRow>

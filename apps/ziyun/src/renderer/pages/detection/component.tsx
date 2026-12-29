@@ -34,17 +34,22 @@ import { DatePicker } from "@mui/x-date-pickers";
 import { useQuery } from "@tanstack/react-query";
 import {
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  tableFeatures,
+  useTable,
 } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import React from "react";
 import { Link as RouterLink, useNavigate } from "react-router";
 
 const szIDToId = (szID: string) => szID.split(".").at(0)?.slice(-7);
-const columnHelper = createColumnHelper<Detection>();
-const columns = [
+const features = tableFeatures({
+  rowSelectionFeature,
+  rowPaginationFeature,
+});
+const columnHelper = createColumnHelper<typeof features, Detection>();
+const columns = columnHelper.columns([
   columnHelper.display({
     id: "checkbox",
     cell: ({ row }) => (
@@ -124,7 +129,7 @@ const columns = [
     },
   }),
   columnHelper.accessor("szResult", { header: "检测结果", footer: "检测结果" }),
-];
+]);
 
 interface ValidateSelectedResult {
   disabledCH53A: boolean;
@@ -206,8 +211,8 @@ export const Component = () => {
   const usersQuery = useQuery(fetchUser({ pageIndex: 0, pageSize: 1000 }));
   const data = React.useMemo(() => query.data?.rows || [], [query.data]);
 
-  const table = useReactTable({
-    getCoreRowModel: getCoreRowModel(),
+  const table = useTable({
+    features,
     columns,
     data,
     getRowId: (row) => row.szIDs,
@@ -254,9 +259,9 @@ export const Component = () => {
 
     return table.getRowModel().rows.map((row) => (
       <TableRow key={row.id}>
-        {row.getVisibleCells().map((cell) => (
+        {row.getAllCells().map((cell) => (
           <TableCell key={cell.id} padding={cellPaddingMap.get(cell.column.id)}>
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            <table.FlexRender cell={cell} />
           </TableCell>
         ))}
       </TableRow>
@@ -380,10 +385,7 @@ export const Component = () => {
                       key={header.id}
                       padding={cellPaddingMap.get(header.column.id)}
                     >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
+                      <table.FlexRender header={header} />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -398,10 +400,7 @@ export const Component = () => {
                       key={header.id}
                       padding={cellPaddingMap.get(header.column.id)}
                     >
-                      {flexRender(
-                        header.column.columnDef.footer,
-                        header.getContext(),
-                      )}
+                      <table.FlexRender footer={header} />
                     </TableCell>
                   ))}
                 </TableRow>

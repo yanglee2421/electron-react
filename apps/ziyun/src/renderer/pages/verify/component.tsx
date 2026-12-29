@@ -31,16 +31,18 @@ import { useQuery } from "@tanstack/react-query";
 import {
   createColumnHelper,
   flexRender,
-  getCoreRowModel,
-  useReactTable,
+  rowPaginationFeature,
+  tableFeatures,
+  useTable,
 } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import React from "react";
 import { Link as RouterLink } from "react-router";
 
 const szIDToId = (szID: string) => szID.split(".").at(0)?.slice(-7);
-const columnHelper = createColumnHelper<Verify>();
-const columns = [
+const features = tableFeatures({ rowPaginationFeature });
+const columnHelper = createColumnHelper<typeof features, Verify>();
+const columns = columnHelper.columns([
   columnHelper.accessor("szIDs", {
     header: "ID",
     footer: "ID",
@@ -66,10 +68,9 @@ const columns = [
       return new Date(tmnow).toLocaleString();
     },
   }),
-];
+]);
 
 export const Component = () => {
-  "use no memo";
   const [date, setDate] = React.useState<dayjs.Dayjs | null>(() => dayjs());
   const [pageIndex, setPageIndex] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(100);
@@ -88,8 +89,8 @@ export const Component = () => {
 
   const usersQuery = useQuery(fetchUser({ pageIndex: 0, pageSize: 1000 }));
 
-  const table = useReactTable({
-    getCoreRowModel: getCoreRowModel(),
+  const table = useTable({
+    features,
     columns,
     data: query.data?.rows || [],
     getRowId: (row) => row.szIDs,
@@ -132,7 +133,7 @@ export const Component = () => {
 
     return table.getRowModel().rows.map((row) => (
       <TableRow key={row.id}>
-        {row.getVisibleCells().map((cell) => (
+        {row.getAllCells().map((cell) => (
           <TableCell key={cell.id} padding={cellPaddingMap.get(cell.column.id)}>
             {flexRender(cell.column.columnDef.cell, cell.getContext())}
           </TableCell>
