@@ -38,41 +38,29 @@ const schema = z.object({
   dh: z.string(),
   zh: z.string(),
 });
-
 const factory = createFactory();
-const heartbeatHandler = factory.createHandlers((c) => {
+const heartbeatHandler = factory.defineHandler((c) => {
   return c.json({ code: 200, message: "ok" });
 });
-const handler = factory.createHandlers(zValidator("json", schema), (c) => {
-  const { dh, zh } = c.req.valid("json");
-  const date = dayjs().format("YYYY-MM-DD");
-  const items: Item[] = [];
 
-  if (dh) {
-    items.push({
-      DH: dh,
-      ZH: "38254",
-      ZX: "RD2",
-      SRDW: "003",
-      SRYY: "",
-      CZZZDW: "005",
-      CZZZRQ: date,
-      SCZZDW: "009",
-      SCZZRQ: date,
-      MCZZDW: "007",
-      MCZZRQ: date,
-      ZZC: false,
-      YZC: false,
-    });
+const handleUpload = factory.defineHandler((c) => {
+  console.log("upload");
 
-    return c.json(items);
-  }
+  return c.json({});
+});
 
-  if (zh) {
-    items.push(
-      {
-        DH: "DH001",
-        ZH: zh,
+const hmis = factory
+  .createApp()
+  .basePath("/hmis")
+  .post("/work", zValidator("json", schema), (c) => {
+    const { dh, zh } = c.req.valid("json");
+    const date = dayjs().format("YYYY-MM-DD");
+    const items: Item[] = [];
+
+    if (dh) {
+      items.push({
+        DH: dh,
+        ZH: "38254",
         ZX: "RD2",
         SRDW: "003",
         SRYY: "",
@@ -84,42 +72,52 @@ const handler = factory.createHandlers(zValidator("json", schema), (c) => {
         MCZZRQ: date,
         ZZC: false,
         YZC: false,
-      },
-      {
-        DH: "DH002",
-        ZH: zh,
-        ZX: "RE2B",
-        SRDW: "001",
-        SRYY: "",
-        CZZZDW: "002",
-        CZZZRQ: date,
-        SCZZDW: "003",
-        SCZZRQ: date,
-        MCZZDW: "004",
-        MCZZRQ: date,
-        ZZC: true,
-        YZC: true,
-      },
-    );
+      });
 
-    return c.json(items);
-  }
+      return c.json(items);
+    }
 
-  throw new Error("dh或zh必须提供其中至少一个");
-});
+    if (zh) {
+      items.push(
+        {
+          DH: "DH001",
+          ZH: zh,
+          ZX: "RD2",
+          SRDW: "003",
+          SRYY: "",
+          CZZZDW: "005",
+          CZZZRQ: date,
+          SCZZDW: "009",
+          SCZZRQ: date,
+          MCZZDW: "007",
+          MCZZRQ: date,
+          ZZC: false,
+          YZC: false,
+        },
+        {
+          DH: "DH002",
+          ZH: zh,
+          ZX: "RE2B",
+          SRDW: "001",
+          SRYY: "",
+          CZZZDW: "002",
+          CZZZRQ: date,
+          SCZZDW: "003",
+          SCZZRQ: date,
+          MCZZDW: "004",
+          MCZZRQ: date,
+          ZZC: true,
+          YZC: true,
+        },
+      );
 
-const handleUpload = factory.createHandlers((c) => {
-  console.log("upload");
+      return c.json(items);
+    }
 
-  return c.json({});
-});
-
-const hmis = factory
-  .createApp()
-  .basePath("/hmis")
-  .post("/work", ...handler)
-  .post("/heartbeat", ...heartbeatHandler)
-  .post("/upload", ...handleUpload);
+    throw new Error("dh或zh必须提供其中至少一个");
+  })
+  .post("/heartbeat", heartbeatHandler)
+  .post("/upload", handleUpload);
 
 export const createServer = (port: number): ServerType => {
   return serve({
