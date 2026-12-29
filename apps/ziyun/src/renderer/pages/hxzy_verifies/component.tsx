@@ -8,6 +8,7 @@ import { RefreshOutlined, Upload } from "@mui/icons-material";
 import {
   Alert,
   AlertTitle,
+  Autocomplete,
   Card,
   CardContent,
   CardHeader,
@@ -28,17 +29,22 @@ import {
 import { DatePicker } from "@mui/x-date-pickers";
 import { useQuery } from "@tanstack/react-query";
 import {
+  columnVisibilityFeature,
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
+  rowPaginationFeature,
+  tableFeatures,
+  useTable,
 } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import React from "react";
 import { toast } from "react-toastify";
 
-const columnHelper = createColumnHelper<Verify>();
-const columns = [
+const features = tableFeatures({
+  rowPaginationFeature,
+  columnVisibilityFeature,
+});
+const columnHelper = createColumnHelper<typeof features, Verify>();
+const columns = columnHelper.columns([
   columnHelper.display({
     id: "action",
     header: "上传",
@@ -78,18 +84,14 @@ const columns = [
       return new Date(tmnow).toLocaleString();
     },
   }),
-];
+]);
 
 export const Component = () => {
-  "use no memo";
   const [date, setDate] = React.useState<dayjs.Dayjs | null>(() => dayjs());
   const [pageIndex, setPageIndex] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(100);
   const [user, setUser] = React.useState("");
   const [zx, setZx] = React.useState("");
-
-  const userDataListId = React.useId();
-  const zxDataListId = React.useId();
 
   const query = useQuery(
     fetchVerifies({
@@ -103,8 +105,8 @@ export const Component = () => {
 
   const usersQuery = useQuery(fetchUser({ pageIndex: 0, pageSize: 1000 }));
 
-  const table = useReactTable({
-    getCoreRowModel: getCoreRowModel(),
+  const table = useTable({
+    features,
     columns,
     data: query.data?.rows || [],
     getRowId: (row) => row.szIDs,
@@ -118,20 +120,20 @@ export const Component = () => {
 
     return (
       <Grid size={{ xs: 12, sm: 6 }}>
-        <TextField
-          fullWidth
+        <Autocomplete
           value={user}
-          onChange={(e) => {
-            setUser(e.target.value);
+          onChange={(_, value) => {
+            setUser(value || "");
           }}
-          label="检测员"
-          slotProps={{ htmlInput: { list: userDataListId } }}
+          renderInput={(p) => <TextField {...p} label="检测员" />}
+          options={
+            usersQuery.data ? usersQuery.data.rows.map((r) => r.szUid) : []
+          }
+          freeSolo
+          fullWidth
+          loading={usersQuery.isPending}
+          loadingText="加载中"
         />
-        <datalist id={userDataListId}>
-          {usersQuery.data.rows.map((user) => (
-            <option key={user.szUid} value={user.szUid}></option>
-          ))}
-        </datalist>
       </Grid>
     );
   };
@@ -174,7 +176,7 @@ export const Component = () => {
       <TableRow key={row.id}>
         {row.getVisibleCells().map((cell) => (
           <TableCell key={cell.id} padding={cellPaddingMap.get(cell.column.id)}>
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            <table.FlexRender cell={cell} />
           </TableCell>
         ))}
       </TableRow>
@@ -216,17 +218,14 @@ export const Component = () => {
           </Grid>
           {renderUserSelect()}
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              label="轴型"
+            <Autocomplete
               value={zx}
-              onChange={(e) => setZx(e.target.value)}
+              onChange={(_, value) => setZx(value || "")}
+              renderInput={(props) => <TextField {...props} label="轴型" />}
+              options={["RE2B", "RD2"]}
+              freeSolo
               fullWidth
-              slotProps={{ htmlInput: { list: zxDataListId } }}
             />
-            <datalist id={zxDataListId}>
-              <option value={"RE2B"}></option>
-              <option value={"RD2"}></option>
-            </datalist>
           </Grid>
         </Grid>
       </CardContent>
@@ -242,10 +241,7 @@ export const Component = () => {
                     key={header.id}
                     padding={cellPaddingMap.get(header.column.id)}
                   >
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext(),
-                    )}
+                    <table.FlexRender header={header} />
                   </TableCell>
                 ))}
               </TableRow>
@@ -260,10 +256,7 @@ export const Component = () => {
                     key={header.id}
                     padding={cellPaddingMap.get(header.column.id)}
                   >
-                    {flexRender(
-                      header.column.columnDef.footer,
-                      header.getContext(),
-                    )}
+                    <table.FlexRender footer={header} />
                   </TableCell>
                 ))}
               </TableRow>

@@ -51,11 +51,12 @@ import { DatePicker } from "@mui/x-date-pickers";
 import { useField, useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import {
+  columnVisibilityFeature,
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  useReactTable,
+  createPaginatedRowModel,
+  rowPaginationFeature,
+  tableFeatures,
+  useTable,
 } from "@tanstack/react-table";
 import { useDialogs } from "@toolpad/core";
 import dayjs from "dayjs";
@@ -66,11 +67,17 @@ import { z } from "zod";
 const schema = z.object({
   barCode: z.string().min(1),
 });
-
-const columnHelper = createColumnHelper<JTVBarcode>();
-const rowSelectColumnHelper = createColumnHelper<JTVNormalizeResponse>();
-
-const columns = [
+const features = tableFeatures({
+  rowPaginationFeature,
+  columnVisibilityFeature,
+  paginatedRowModel: createPaginatedRowModel(),
+});
+const columnHelper = createColumnHelper<typeof features, JTVBarcode>();
+const rowSelectColumnHelper = createColumnHelper<
+  typeof features,
+  JTVNormalizeResponse
+>();
+const columns = columnHelper.columns([
   columnHelper.accessor("id", {
     header: "ID",
     footer: "ID",
@@ -109,9 +116,8 @@ const columns = [
     header: "操作",
     cell: ({ row }) => <ActionCell id={row.getValue("id")} />,
   }),
-];
-
-const rowSelectColumns = [
+]);
+const rowSelectColumns = rowSelectColumnHelper.columns([
   rowSelectColumnHelper.accessor("ZH", {
     header: "轴号",
     footer: "轴号",
@@ -151,7 +157,7 @@ const rowSelectColumns = [
     header: "单号",
     footer: "单号",
   }),
-];
+]);
 
 interface ActionCellProps {
   id: number;
@@ -221,17 +227,14 @@ interface DataGridProps {
 }
 
 const DataGrid = (props: DataGridProps) => {
-  "use no memo";
-
   const { pageIndex, pageSize, count = 0, setPageIndex, setPageSize } = props;
 
-  const data = React.useMemo(() => props.rows || [], [props.rows]);
-
-  const table = useReactTable({
+  const data = props.rows || [];
+  const table = useTable({
+    features,
     data,
     columns,
     getRowId: (row) => row.id.toString(),
-    getCoreRowModel: getCoreRowModel(),
 
     manualPagination: true,
     rowCount: count,
@@ -259,8 +262,7 @@ const DataGrid = (props: DataGridProps) => {
       >
         {row.getVisibleCells().map((cell) => (
           <TableCell key={cell.id} padding={cellPaddingMap.get(cell.column.id)}>
-            {cell.getIsPlaceholder() ||
-              flexRender(cell.column.columnDef.cell, cell.getContext())}
+            <table.FlexRender cell={cell} />
           </TableCell>
         ))}
       </TableRow>
@@ -279,11 +281,7 @@ const DataGrid = (props: DataGridProps) => {
                     key={header.id}
                     padding={cellPaddingMap.get(header.column.id)}
                   >
-                    {header.isPlaceholder ||
-                      flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
+                    <table.FlexRender header={header} />
                   </TableCell>
                 ))}
               </TableRow>
@@ -298,11 +296,7 @@ const DataGrid = (props: DataGridProps) => {
                     key={header.id}
                     padding={cellPaddingMap.get(header.column.id)}
                   >
-                    {header.isPlaceholder ||
-                      flexRender(
-                        header.column.columnDef.footer,
-                        header.getContext(),
-                      )}
+                    <table.FlexRender footer={header} />
                   </TableCell>
                 ))}
               </TableRow>
@@ -335,19 +329,14 @@ interface RowSelectGridProps {
 }
 
 const RowSelectGrid = (props: RowSelectGridProps) => {
-  "use no memo";
-
-  const rows = React.useMemo(() => props.data || [], [props.data]);
-
-  const table = useReactTable({
-    getCoreRowModel: getCoreRowModel(),
+  const rows = props.data || [];
+  const table = useTable({
+    features,
     columns: rowSelectColumns,
     data: rows,
     getRowId(row) {
       return row.DH;
     },
-
-    getPaginationRowModel: getPaginationRowModel(),
   });
 
   const renderRow = () => {
@@ -372,8 +361,7 @@ const RowSelectGrid = (props: RowSelectGridProps) => {
       >
         {row.getVisibleCells().map((cell) => (
           <TableCell key={cell.id} padding={cellPaddingMap.get(cell.column.id)}>
-            {cell.getIsPlaceholder() ||
-              flexRender(cell.column.columnDef.cell, cell.getContext())}
+            <table.FlexRender cell={cell} />
           </TableCell>
         ))}
       </TableRow>
@@ -392,11 +380,7 @@ const RowSelectGrid = (props: RowSelectGridProps) => {
                     key={header.id}
                     padding={cellPaddingMap.get(header.column.id)}
                   >
-                    {header.isPlaceholder ||
-                      flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
+                    <table.FlexRender header={header} />
                   </TableCell>
                 ))}
               </TableRow>
@@ -411,10 +395,7 @@ const RowSelectGrid = (props: RowSelectGridProps) => {
                     key={header.id}
                     padding={cellPaddingMap.get(header.column.id)}
                   >
-                    {flexRender(
-                      header.column.columnDef.footer,
-                      header.getContext(),
-                    )}
+                    <table.FlexRender footer={header} />
                   </TableCell>
                 ))}
               </TableRow>
@@ -424,11 +405,11 @@ const RowSelectGrid = (props: RowSelectGridProps) => {
       </TableContainer>
       <TablePagination
         component={"div"}
-        page={table.getState().pagination.pageIndex}
+        page={table.state.pagination.pageIndex}
         onPageChange={(_, page) => {
           table.setPageIndex(page);
         }}
-        rowsPerPage={table.getState().pagination.pageSize}
+        rowsPerPage={table.state.pagination.pageSize}
         onRowsPerPageChange={(e) => {
           table.setPageSize(Number.parseInt(e.target.value));
         }}

@@ -185,8 +185,6 @@ const validateSelected = (rows: Detection[]): ValidateSelectedResult => {
 };
 
 export const Component = () => {
-  "use no memo";
-
   const [date, setDate] = React.useState<dayjs.Dayjs | null>(() => dayjs());
   const [pageIndex, setPageIndex] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(100);
@@ -209,12 +207,11 @@ export const Component = () => {
 
   const navigate = useNavigate();
   const usersQuery = useQuery(fetchUser({ pageIndex: 0, pageSize: 1000 }));
-  const data = React.useMemo(() => query.data?.rows || [], [query.data]);
 
   const table = useTable({
     features,
     columns,
-    data,
+    data: query.data?.rows || [],
     getRowId: (row) => row.szIDs,
     manualPagination: true,
   });

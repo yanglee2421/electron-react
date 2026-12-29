@@ -214,8 +214,8 @@ const reducer = ({ game }: ReducerState, args?: ReducerArgs) => ({
 
 export const Component = () => {
   "use no memo";
-  const handleTimeStart = () => {};
 
+  const handleTimeStart = () => {};
   const handleTimeEnd = () => {};
 
   const [{ game }, dispatch] = React.useReducer(reducer, null, () => ({

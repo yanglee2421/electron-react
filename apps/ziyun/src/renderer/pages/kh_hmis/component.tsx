@@ -48,10 +48,11 @@ import { DatePicker } from "@mui/x-date-pickers";
 import { useField, useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import {
+  columnVisibilityFeature,
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
+  rowPaginationFeature,
+  tableFeatures,
+  useTable,
 } from "@tanstack/react-table";
 import { useDialogs } from "@toolpad/core";
 import dayjs from "dayjs";
@@ -61,9 +62,12 @@ import { z } from "zod";
 
 const dateInitializer = () => dayjs();
 
-const columnHelper = createColumnHelper<KhBarcode>();
-
-const columns = [
+const features = tableFeatures({
+  rowPaginationFeature,
+  columnVisibilityFeature,
+});
+const columnHelper = createColumnHelper<typeof features, KhBarcode>();
+const columns = columnHelper.columns([
   columnHelper.accessor("id", {
     header: "ID",
     footer: "ID",
@@ -93,7 +97,7 @@ const columns = [
     header: "操作",
     cell: ({ row }) => <ActionCell id={row.getValue("id")} />,
   }),
-];
+]);
 
 const schema = z.object({
   barCode: z.string().min(1),
@@ -149,7 +153,6 @@ const ActionCell = (props: ActionCellProps) => {
 };
 
 export const Component = () => {
-  "use no memo";
   const [date, setDate] = React.useState(dateInitializer);
   const [pageIndex, setPageIndex] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
@@ -189,13 +192,13 @@ export const Component = () => {
     autoSubmitDelay,
   );
 
-  const data = React.useMemo(() => barcode.data?.rows || [], [barcode.data]);
+  const data = barcode.data?.rows || [];
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data,
     columns,
     getRowId: (row) => row.id.toString(),
-    getCoreRowModel: getCoreRowModel(),
 
     manualPagination: true,
     rowCount: barcode.data?.count || 0,
@@ -271,7 +274,7 @@ export const Component = () => {
       >
         {row.getVisibleCells().map((cell) => (
           <TableCell key={cell.id} padding={cellPaddingMap.get(cell.column.id)}>
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            <table.FlexRender cell={cell} />
           </TableCell>
         ))}
       </TableRow>
@@ -412,10 +415,7 @@ export const Component = () => {
                     key={header.id}
                     padding={cellPaddingMap.get(header.column.id)}
                   >
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext(),
-                    )}
+                    <table.FlexRender header={header} />
                   </TableCell>
                 ))}
               </TableRow>
@@ -430,10 +430,7 @@ export const Component = () => {
                     key={header.id}
                     padding={cellPaddingMap.get(header.column.id)}
                   >
-                    {flexRender(
-                      header.column.columnDef.footer,
-                      header.getContext(),
-                    )}
+                    <table.FlexRender footer={header} />
                   </TableCell>
                 ))}
               </TableRow>

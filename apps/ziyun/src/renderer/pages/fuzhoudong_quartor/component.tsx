@@ -135,8 +135,6 @@ const calcPrintCheck = (...args: Quartor[]): TT => {
 };
 
 export const Component = () => {
-  "use no memo";
-
   const [date, setDate] = React.useState<dayjs.Dayjs | null>(() => dayjs());
   const [pageIndex, setPageIndex] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(100);
