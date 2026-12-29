@@ -44,5 +44,7 @@ catalog:
 overrides:
   vite@*: 'catalog:'
 permissions:
+  "@tanstack/react-table":
+    skills: [getting-started, migrate-v8-to-v9, table-state]
   drizzle-kit:
     skills: true
