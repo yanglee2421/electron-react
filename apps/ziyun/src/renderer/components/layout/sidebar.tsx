@@ -11,7 +11,6 @@ import {
   Memory,
   PrecisionManufacturing,
   QrCodeScannerRounded,
-  Science,
   Settings,
   SsidChart,
   Today,
@@ -369,9 +368,6 @@ export const Sidebar = (props: SidebarProps) => {
           <React.Activity mode={showPLCMenu ? "visible" : "hidden"}>
             <NavButton label="PLC" icon={<Memory />} path="/plc" />
           </React.Activity>
-          {import.meta.env.DEV && (
-            <NavButton label="实验室" icon={<Science />} path="/lab" />
-          )}
         </NavGroup>
       </Box>
 
@@ -396,7 +392,6 @@ const NavButton = (props: NavButtonProps) => {
       component={Link}
       to={{ pathname: path }}
       selected={Object.is(normalizePathname(location.pathname), path)}
-      viewTransition={false}
     >
       <ListItemIcon>{icon}</ListItemIcon>
       <ListItemText primary={label} />

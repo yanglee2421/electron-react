@@ -7,7 +7,6 @@ import type { Guangzhoucheliang } from "./guangzhoucheliang";
 import type { JTV_HMIS_Guangzhoujibaoduan } from "./guangzhoujibaoduan";
 import type { Hangzhoubei } from "./hangzhoubei";
 import type { Hxzy } from "./hxzy";
-import type { ImageModule } from "./image";
 import type { JTV } from "./jtv";
 import type { KH } from "./kh_hmis";
 import type { KV } from "./kv";
@@ -28,7 +27,6 @@ export interface AppCradle {
   guangzhoujibaoduan: JTV_HMIS_Guangzhoujibaoduan;
   hangzhoubei: Hangzhoubei;
   hxzy: Hxzy;
-  image: ImageModule;
   jtv: JTV;
   kh: KH;
   kv: KV;

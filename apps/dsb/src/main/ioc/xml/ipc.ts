@@ -1,5 +1,5 @@
 import { ipcHandle, ipcRemoveHandle } from "#main/ipc";
-import { mapGroupBy } from "@yotulee/run";
+import { mapGroupBy } from "@yanglee2421/utils";
 import path from "node:path";
 import type { Invoice } from "./types";
 import {

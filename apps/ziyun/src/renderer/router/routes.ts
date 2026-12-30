@@ -32,14 +32,6 @@ export const routes: RouteObject[] = [
             lazy: () => import("#renderer/pages/log/component"),
           },
           {
-            path: "md5_backup_image",
-            lazy: () => import("#renderer/pages/md5_backup_image/component"),
-          },
-          {
-            path: "lab",
-            lazy: () => import("#renderer/pages/lab/component"),
-          },
-          {
             path: "minesweeper",
             lazy: () => import("#renderer/pages/minesweeper/component"),
           },

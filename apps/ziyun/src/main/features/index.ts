@@ -8,7 +8,6 @@ import { Guangzhoucheliang } from "./guangzhoucheliang";
 import { JTV_HMIS_Guangzhoujibaoduan } from "./guangzhoujibaoduan";
 import { Hangzhoubei } from "./hangzhoubei";
 import { Hxzy } from "./hxzy/hxzy";
-import { ImageModule } from "./image";
 import { JTV } from "./jtv";
 import { KH } from "./kh_hmis";
 import { KV } from "./kv";
@@ -59,9 +58,6 @@ container.register({
     .disposer((i) => i.dispose()),
 
   qt: asClass(QT)
-    .scoped()
-    .disposer((i) => i.dispose()),
-  image: asClass(ImageModule)
     .scoped()
     .disposer((i) => i.dispose()),
   mdb: asClass(MDB)

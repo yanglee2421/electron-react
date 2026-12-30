@@ -71,52 +71,11 @@ export const useSelectFile = () => {
   });
 };
 
-export const useMD5BackupImage = () => {
-  return useMutation({
-    mutationFn: async (path: string) => {
-      await ipc.invoke("MD5/MD5_BACKUP_IMAGE", path);
-      return true;
-    },
-  });
-};
-
-export const useMD5Compute = () => {
-  return useMutation({
-    mutationFn: async (path: string) => {
-      const result = await ipc.invoke("MD5/MD5_COMPUTE", path);
-      return result;
-    },
-  });
-};
-
 export const useShowOpenDialog = () => {
   return useMutation({
     mutationFn: async (options: Electron.OpenDialogOptions) => {
       const filePaths = await ipc.invoke("APP/SHOW_OPEN_DIALOG", options);
       return filePaths;
-    },
-  });
-};
-
-export const useSelectXMLPDFFromFolder = () => {
-  return useMutation({
-    mutationFn: async (paths: string[]) => {
-      const filePaths = await ipc.invoke(
-        "XML/SELECT_XML_PDF_FROM_FOLDER",
-        paths,
-      );
-
-      return filePaths;
-    },
-  });
-};
-
-export const fetchXMLPDFCompute = (filePaths: string[]) => {
-  return queryOptions({
-    queryKey: ["XML/XML_PDF_COMPUTE", filePaths],
-    queryFn: async () => {
-      const result = await ipc.invoke("XML/XML_PDF_COMPUTE", filePaths);
-      return result;
     },
   });
 };

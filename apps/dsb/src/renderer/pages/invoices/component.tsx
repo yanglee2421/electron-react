@@ -1,10 +1,10 @@
-import type { Invoice } from "#main/features/xml/types";
+import type { Invoice } from "#main/ioc/xml/types";
 import {
   fetchXMLPDFCompute,
   useOpenPath,
   useSelectXMLPDFFromFolder,
   useShowOpenDialog,
-} from "#renderer/api/fetch_preload";
+} from "#renderer/api/preload";
 import { NumberField } from "#renderer/components/number";
 import { ScrollToTopButton } from "#renderer/components/scroll";
 import type { CallbackFn } from "#renderer/lib/utils";
@@ -60,7 +60,7 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import { isClamped, mapGroupBy } from "@yotulee/run";
+import { mathIsClamped as isClamped, mapGroupBy } from "@yanglee2421/utils";
 import dayjs from "dayjs";
 import * as mathjs from "mathjs";
 import React from "react";

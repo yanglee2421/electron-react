@@ -1,5 +1,5 @@
 import { ls } from "#main/lib/fs";
-import { chunk } from "@yotulee/run";
+import { arrayChunk as chunk } from "@yanglee2421/utils";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

@@ -45,9 +45,6 @@
   },
   "dependencies": {
     "@yanglee2421/cpp-addon": "workspace:*",
-    "fast-xml-parser": "^5.9.3",
-    "pdf-parse": "^2.4.5",
-    "pdfjs-dist": "^6.1.200",
     "piscina": "^5.2.0",
     "serialport": "^13.0.0"
   },
@@ -103,7 +100,6 @@
     "use-immer": "^0.11.0",
     "vite": "catalog:",
     "zod": "^4.4.3",
-    "zustand": "^5.0.9",
-    "zxing-wasm": "^3.1.0"
+    "zustand": "^5.0.9"
   }
 }

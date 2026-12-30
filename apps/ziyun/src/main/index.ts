@@ -38,7 +38,6 @@ import * as guangzhoucheliangIPC from "./features/guangzhoucheliang/ipc";
 import * as guangzhoujibaoduanIPC from "./features/guangzhoujibaoduan/ipc";
 import * as hangzhoubeiIPC from "./features/hangzhoubei/ipc";
 import * as hxzyIPC from "./features/hxzy/ipc";
-import * as imageIPC from "./features/image/ipc";
 import * as jtvIPC from "./features/jtv/ipc";
 import * as khIPC from "./features/kh_hmis/ipc";
 import * as kvIPC from "./features/kv/ipc";
@@ -47,7 +46,6 @@ import * as mdbIPC from "./features/mdb/ipc";
 import * as plcIPC from "./features/plc/ipc";
 import * as printerIPC from "./features/printer/ipc";
 import * as qtIPC from "./features/qt/ipc";
-import * as xmlIPC from "./features/xml/ipc";
 import * as infraIPC from "./infra/ipc";
 
 const __filename = url.fileURLToPath(import.meta.url);
@@ -69,7 +67,6 @@ const resource$ = new Observable((sub) => {
     hangzhoubei,
     fuzhoudong,
     hxzy,
-    image,
     jtv,
     kh,
     kv,
@@ -92,7 +89,6 @@ const resource$ = new Observable((sub) => {
   const guangzhoujibaoduanUnIPC =
     guangzhoujibaoduanIPC.registerIPCHandlers(guangzhoujibaoduan);
   const hxzyUnIPC = hxzyIPC.registerIPCHandlers(hxzy);
-  const imageUnIPC = imageIPC.registerIPCHandlers(image);
   const jtvUnIPC = jtvIPC.registerIPCHandlers(jtv);
   const khUnIPC = khIPC.registerIPCHandlers(kh);
   const kvUnIPC = kvIPC.registerIPCHandlers(kv);
@@ -101,7 +97,6 @@ const resource$ = new Observable((sub) => {
   const plcUnIPC = plcIPC.registerIPCHandlers(plc);
   const printerUnIPC = printerIPC.registerIPCHandlers(printer);
   const qtUnIPC = qtIPC.registerIPCHandlers(qt);
-  const xmlUnIPC = xmlIPC.registerIPCHandlers();
   const fuzhoudongUnIPC = fuzhoudongIPC.registerIPCHandlers(fuzhoudong);
   const hangzhoubeiUnIPC = hangzhoubeiIPC.registerIPCHandlers(hangzhoubei);
 
@@ -123,7 +118,6 @@ const resource$ = new Observable((sub) => {
     guangzhoucheliangUnIPC();
     guangzhoujibaoduanUnIPC();
     hxzyUnIPC();
-    imageUnIPC();
     jtvUnIPC();
     khUnIPC();
     kvUnIPC();
@@ -131,7 +125,6 @@ const resource$ = new Observable((sub) => {
     mdbUnIPC();
     plcUnIPC();
     printerUnIPC();
-    xmlUnIPC();
     fuzhoudongUnIPC();
     hangzhoubeiUnIPC();
   };
