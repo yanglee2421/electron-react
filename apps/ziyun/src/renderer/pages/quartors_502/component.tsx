@@ -3,6 +3,7 @@ import { fetchCHR502Data } from "#renderer/api/printer";
 import { Loading } from "#renderer/components/Loading";
 import type { RowData } from "#renderer/components/pdf/502";
 import { CHR502 } from "#renderer/components/pdf/502";
+import { divideBy10 } from "#shared/functions/math";
 import { Alert, AlertTitle } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { mapGroupBy } from "@yotulee/run";
@@ -76,16 +77,16 @@ export const Component = () => {
       const rch4Atten = flawMap.get("1-4")?.at(0)?.nAtten;
 
       return {
-        lch0: lch0Atten,
-        lch1: lch1Atten,
-        lch2: lch2Atten,
-        lch3: lch3Atten,
-        lch4: lch4Atten,
-        rch0: rch0Atten,
-        rch1: rch1Atten,
-        rch2: rch2Atten,
-        rch3: rch3Atten,
-        rch4: rch4Atten,
+        lch0: typeof lch0Atten === "number" ? divideBy10(lch0Atten) : "",
+        lch1: typeof lch1Atten === "number" ? divideBy10(lch1Atten) : "",
+        lch2: typeof lch2Atten === "number" ? divideBy10(lch2Atten) : "",
+        lch3: typeof lch3Atten === "number" ? divideBy10(lch3Atten) : "",
+        lch4: typeof lch4Atten === "number" ? divideBy10(lch4Atten) : "",
+        rch0: typeof rch0Atten === "number" ? divideBy10(rch0Atten) : "",
+        rch1: typeof rch1Atten === "number" ? divideBy10(rch1Atten) : "",
+        rch2: typeof rch2Atten === "number" ? divideBy10(rch2Atten) : "",
+        rch3: typeof rch3Atten === "number" ? divideBy10(rch3Atten) : "",
+        rch4: typeof rch4Atten === "number" ? divideBy10(rch4Atten) : "",
       };
     });
 

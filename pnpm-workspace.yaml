@@ -38,7 +38,7 @@ minimumReleaseAgeExclude:
   - "@typescript/typescript-win32-x64@7.0.2"
   - typescript@7.0.2
   - iconv-lite@1.0.0 || 1.1.0
-  - "@yanglee2421/utils@0.0.4 || 0.0.5"
+  - "@yanglee2421/utils@0.0.4"
 
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
