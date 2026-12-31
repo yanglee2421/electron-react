@@ -10,20 +10,21 @@ import { of } from "#shared/functions/array";
 import { calculateMaxDiff, calculateResult } from "#shared/functions/chr502";
 import { CellHeightContext, styles } from "#shared/instances/styles";
 import { Document, Page, PDFViewer, Text, View } from "@react-pdf/renderer";
+import { numberIs } from "@yanglee2421/utils";
 import dayjs from "dayjs";
 import React from "react";
 
 export interface RowData {
-  lch0: string;
-  lch1: string;
-  lch2: string;
-  lch3: string;
-  lch4: string;
-  rch0: string;
-  rch1: string;
-  rch2: string;
-  rch3: string;
-  rch4: string;
+  lch0?: number;
+  lch1?: number;
+  lch2?: number;
+  lch3?: number;
+  lch4?: number;
+  rch0?: number;
+  rch1?: number;
+  rch2?: number;
+  rch3?: number;
+  rch4?: number;
 }
 
 interface TableHeaderProps {
@@ -227,6 +228,22 @@ const ReportDoc = (props: ReportDocProps) => {
   );
 };
 
+interface NumberCellProps {
+  value?: number;
+}
+
+const NumberCell = (props: NumberCellProps) => {
+  const { value } = props;
+
+  if (!numberIs(value)) {
+    return <Cell />;
+  }
+
+  const node = (value / 10).toFixed(0);
+
+  return <Cell>{node}</Cell>;
+};
+
 interface CHR502Props {
   factory: string;
   zx: string;
@@ -244,6 +261,22 @@ interface CHR502Props {
 
 export const CHR502 = (props: CHR502Props) => {
   const { rows } = props;
+
+  const maxLch0 = calculateMaxDiff(...rows.map((row) => row.lch0));
+  const maxRch0 = calculateMaxDiff(...rows.map((row) => row.rch0));
+  const resultCh0 = calculateResult(maxLch0, maxRch0);
+  const maxLch1 = calculateMaxDiff(...rows.map((row) => row.lch1));
+  const maxRch1 = calculateMaxDiff(...rows.map((row) => row.rch1));
+  const resultCh1 = calculateResult(maxLch1, maxRch1);
+  const maxLch2 = calculateMaxDiff(...rows.map((row) => row.lch2));
+  const maxRch2 = calculateMaxDiff(...rows.map((row) => row.rch2));
+  const resultCh2 = calculateResult(maxLch2, maxRch2);
+  const maxLch3 = calculateMaxDiff(...rows.map((row) => row.lch3));
+  const maxRch3 = calculateMaxDiff(...rows.map((row) => row.rch3));
+  const resultCh3 = calculateResult(maxLch3, maxRch3);
+  const maxLch4 = calculateMaxDiff(...rows.map((row) => row.lch4));
+  const maxRch4 = calculateMaxDiff(...rows.map((row) => row.rch4));
+  const resultCh4 = calculateResult(maxLch4, maxRch4);
 
   return (
     <PDFViewer
@@ -283,25 +316,25 @@ export const CHR502 = (props: CHR502Props) => {
                   <Row>
                     <Col>
                       <Cell>左</Cell>
-                      <Cell>{row.lch1}</Cell>
-                      <Cell>{row.lch2}</Cell>
-                      <Cell>{row.lch3}</Cell>
+                      <NumberCell value={row.lch1} />
+                      <NumberCell value={row.lch2} />
+                      <NumberCell value={row.lch3} />
                       <Cell>{row.lch4}</Cell>
                       {of10.map((_) => (
                         <Cell key={_}></Cell>
                       ))}
-                      <Cell>{row.lch0}</Cell>
+                      <NumberCell value={row.lch0} />
                     </Col>
                     <Col>
                       <Cell>右</Cell>
-                      <Cell>{row.rch1}</Cell>
-                      <Cell>{row.rch2}</Cell>
-                      <Cell>{row.rch3}</Cell>
-                      <Cell>{row.rch4}</Cell>
+                      <NumberCell value={row.rch1} />
+                      <NumberCell value={row.rch2} />
+                      <NumberCell value={row.rch3} />
+                      <NumberCell value={row.rch4} />
                       {of10.map((_) => (
                         <Cell key={_}></Cell>
                       ))}
-                      <Cell>{row.rch0}</Cell>
+                      <NumberCell value={row.rch0} />
                     </Col>
                   </Row>
                 </Col>
@@ -312,45 +345,25 @@ export const CHR502 = (props: CHR502Props) => {
               <Row>
                 <Col>
                   <Cell>左</Cell>
-                  <Cell>
-                    {calculateMaxDiff(...rows.map((row) => row.lch1))}
-                  </Cell>
-                  <Cell>
-                    {calculateMaxDiff(...rows.map((row) => row.lch2))}
-                  </Cell>
-                  <Cell>
-                    {calculateMaxDiff(...rows.map((row) => row.lch3))}
-                  </Cell>
-                  <Cell>
-                    {calculateMaxDiff(...rows.map((row) => row.lch4))}
-                  </Cell>
+                  <NumberCell value={maxLch1} />
+                  <NumberCell value={maxLch2} />
+                  <NumberCell value={maxLch3} />
+                  <NumberCell value={maxLch4} />
                   {of10.map((_) => (
                     <Cell key={_}></Cell>
                   ))}
-                  <Cell>
-                    {calculateMaxDiff(...rows.map((row) => row.lch0))}
-                  </Cell>
+                  <NumberCell value={maxLch0} />
                 </Col>
                 <Col>
                   <Cell>右</Cell>
-                  <Cell>
-                    {calculateMaxDiff(...rows.map((row) => row.rch1))}
-                  </Cell>
-                  <Cell>
-                    {calculateMaxDiff(...rows.map((row) => row.rch2))}
-                  </Cell>
-                  <Cell>
-                    {calculateMaxDiff(...rows.map((row) => row.rch3))}
-                  </Cell>
-                  <Cell>
-                    {calculateMaxDiff(...rows.map((row) => row.rch4))}
-                  </Cell>
+                  <NumberCell value={maxRch1} />
+                  <NumberCell value={maxRch2} />
+                  <NumberCell value={maxRch3} />
+                  <NumberCell value={maxRch4} />
                   {of10.map((_) => (
                     <Cell key={_}></Cell>
                   ))}
-                  <Cell>
-                    {calculateMaxDiff(...rows.map((row) => row.rch0))}
-                  </Cell>
+                  <NumberCell value={maxRch0} />
                 </Col>
               </Row>
             </Col>
@@ -360,39 +373,14 @@ export const CHR502 = (props: CHR502Props) => {
           <Cell></Cell>
           <Cell>结果评定</Cell>
           <Cell></Cell>
-          <Cell>
-            {calculateResult(
-              calculateMaxDiff(...rows.map((row) => row.lch1)),
-              calculateMaxDiff(...rows.map((row) => row.rch1)),
-            )}
-          </Cell>
-          <Cell>
-            {calculateResult(
-              calculateMaxDiff(...rows.map((row) => row.lch2)),
-              calculateMaxDiff(...rows.map((row) => row.rch2)),
-            )}
-          </Cell>
-          <Cell>
-            {calculateResult(
-              calculateMaxDiff(...rows.map((row) => row.lch3)),
-              calculateMaxDiff(...rows.map((row) => row.rch3)),
-            )}
-          </Cell>
-          <Cell>
-            {calculateResult(
-              calculateMaxDiff(...rows.map((row) => row.lch4)),
-              calculateMaxDiff(...rows.map((row) => row.rch4)),
-            )}
-          </Cell>
+          <Cell>{resultCh1}</Cell>
+          <Cell>{resultCh2}</Cell>
+          <Cell>{resultCh3}</Cell>
+          <Cell>{resultCh4}</Cell>
           {of10.map((count) => {
             return <Cell key={count}></Cell>;
           })}
-          <Cell>
-            {calculateResult(
-              calculateMaxDiff(...rows.map((row) => row.lch0)),
-              calculateMaxDiff(...rows.map((row) => row.rch0)),
-            )}
-          </Cell>
+          <Cell>{resultCh0}</Cell>
         </Col>
       </ReportDoc>
     </PDFViewer>

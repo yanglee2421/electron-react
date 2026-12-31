@@ -265,8 +265,8 @@ importers:
         specifier: ^6.4.0
         version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@25.9.13)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.0))(oxc-transform-react@0.164.0)
       '@yanglee2421/utils':
-        specifier: ^0.0.4
-        version: 0.0.4
+        specifier: ^0.0.5
+        version: 0.0.5
       '@yanglee2421/vp-plugin':
         specifier: workspace:*
         version: link:../../packages/vp-plugin
@@ -418,6 +418,9 @@ importers:
       '@yanglee2421/external-db':
         specifier: workspace:*
         version: link:../../packages/external-db
+      '@yanglee2421/utils':
+        specifier: ^0.0.5
+        version: 0.0.5
       '@yanglee2421/vp-plugin':
         specifier: workspace:*
         version: link:../../packages/vp-plugin
@@ -2970,8 +2973,8 @@ packages:
     resolution: {integrity: sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA==}
     engines: {node: '>=10.0.0'}
 
-  '@yanglee2421/utils@0.0.4':
-    resolution: {integrity: sha512-AQGFTjhc6Q097qewzFj2bCtV+Yxu7Yd1MRwyoHUEXO7lA+1OMhTf7NQ3knX+LHbo3t8C7fR9qU2K8smLY3VTdg==}
+  '@yanglee2421/utils@0.0.5':
+    resolution: {integrity: sha512-wtNB5UXDHWg88yXQ8dbv8uBmlKN+1R6znffCF6tKKv/sd7lCpSVSIXinXezWW2SqO07FXgURW4WDN5bf6oQ0Lw==}
 
   '@yuku-toolchain/darwin-arm64@0.30.1':
     resolution: {integrity: sha512-Z5HPRP/iE8PX60dhwCchXBrlX8uHEVKQoBGt9kpJhy0e0iuA00B4vvMabbiL3/DH17wVJoasEFnXGdH30T0/Qw==}
@@ -7945,7 +7948,7 @@ snapshots:
 
   '@xmldom/xmldom@0.8.15': {}
 
-  '@yanglee2421/utils@0.0.4': {}
+  '@yanglee2421/utils@0.0.5': {}
 
   '@yuku-toolchain/darwin-arm64@0.30.1':
     optional: true

@@ -35,7 +35,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
-    "@yanglee2421/utils": "^0.0.4",
+    "@yanglee2421/utils": "^0.0.5",
     "@yanglee2421/vp-plugin": "workspace:*",
     "awilix": "^14.0.2",
     "dayjs": "^1.11.23",

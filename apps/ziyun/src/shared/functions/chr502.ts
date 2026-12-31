@@ -1,34 +1,27 @@
-import * as mathjs from "mathjs";
+import { numberIs } from "@yanglee2421/utils";
 
-export const calculateMaxDiff = (...strings: string[]) => {
-  const numbers = strings.map((str) => Number.parseFloat(str));
+export const calculateMaxDiff = (...numbers: (number | undefined)[]) => {
+  if (numbers.every((num) => numberIs(num))) {
+    return Math.max(...numbers) - Math.min(...numbers);
+  }
 
-  if (numbers.every((num) => Number.isNaN(num))) {
+  return Number.NaN;
+};
+
+export const calculateResult = (left: number, right: number): string => {
+  if (!numberIs(left)) {
     return "";
   }
 
-  const result = mathjs.subtract(
-    mathjs.max(...numbers.map((n) => mathjs.bignumber(n))),
-    mathjs.min(...numbers.map((n) => mathjs.bignumber(n))),
-  );
-
-  return result.toString();
-};
-
-export const calculateResult = (left: string, right: string): string => {
-  if (typeof left === "string") {
-    return typeof right === "string" ? "" : "不合格";
+  if (!numberIs(right)) {
+    return "";
   }
 
-  if (typeof right === "string") {
+  if (left > 60) {
     return "不合格";
   }
 
-  if (mathjs.larger(mathjs.bignumber(left), mathjs.bignumber(6))) {
-    return "不合格";
-  }
-
-  if (mathjs.larger(mathjs.bignumber(right), mathjs.bignumber(6))) {
+  if (right > 60) {
     return "不合格";
   }
 
